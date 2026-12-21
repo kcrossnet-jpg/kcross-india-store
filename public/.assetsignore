@@ -1,0 +1,5 @@
+assets/aistudio/*
+!assets/aistudio/Kcross_India_Maroon_Stamp_Logo_3f400be3.png
+_redirects
+*.map
+.DS_Store
