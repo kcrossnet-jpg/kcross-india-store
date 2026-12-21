@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" fill="none" role="img" aria-label="Parfums de Marly">
+  <text x="160" y="42" text-anchor="middle" fill="#111827" font-family="'Georgia', 'Times New Roman', serif" font-size="22" font-weight="700" letter-spacing="4.2">
+    PARFUMS de MARLY
+  </text>
+  <line x1="56" y1="53" x2="264" y2="53" stroke="#B48A3E" stroke-width="1.6" />
+  <text x="160" y="71" text-anchor="middle" fill="#4B5563" font-family="'Montserrat', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" letter-spacing="5.5">
+    PARIS · 1743
+  </text>
+</svg>

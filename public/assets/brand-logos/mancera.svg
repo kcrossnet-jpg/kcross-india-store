@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" fill="none" role="img" aria-label="Mancera">
+  <text x="160" y="50" text-anchor="middle" fill="#181512" font-family="'Montserrat', 'Helvetica Neue', Arial, sans-serif" font-size="31" font-weight="800" letter-spacing="8">
+    MANCERA
+  </text>
+  <line x1="72" y1="62" x2="248" y2="62" stroke="#B88A3B" stroke-width="1.8" />
+  <text x="160" y="78" text-anchor="middle" fill="#5C5346" font-family="'Montserrat', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" letter-spacing="5.5">
+    PARIS · HAUTE PARFUMERIE
+  </text>
+</svg>

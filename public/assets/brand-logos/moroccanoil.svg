@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" fill="none" role="img" aria-label="Moroccanoil">
+  <rect x="20" y="18" width="54" height="54" rx="10" fill="#00A9CE" />
+  <text x="47" y="57" text-anchor="middle" fill="#E87722" font-family="'Montserrat', 'Helvetica Neue', Arial, sans-serif" font-size="38" font-weight="800">
+    M
+  </text>
+  <text x="88" y="49" fill="#0F172A" font-family="'Montserrat', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="800" letter-spacing="3">
+    MOROCCANOIL
+  </text>
+  <line x1="89" y1="57" x2="298" y2="57" stroke="#00A9CE" stroke-width="2" />
+  <text x="90" y="72" fill="#E87722" font-family="'Montserrat', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="4.6">
+    ARGAN OIL HAIRCARE
+  </text>
+</svg>

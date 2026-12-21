@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" fill="none" role="img" aria-label="Tarte">
+  <circle cx="88" cy="48" r="16" fill="#6D28D9" />
+  <path d="M88 38 C83 45 83 52 88 58 C93 52 93 45 88 38 Z" fill="#F5D0FE" />
+  <text x="116" y="55" fill="#4C1D95" font-family="'Cormorant Garamond', Georgia, serif" font-size="40" font-style="italic" font-weight="700" letter-spacing="1.5">
+    tarte
+  </text>
+  <text x="118" y="72" fill="#7C3AED" font-family="'Montserrat', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" font-weight="700" letter-spacing="3">
+    HIGH-PERFORMANCE NATURALS
+  </text>
+</svg>

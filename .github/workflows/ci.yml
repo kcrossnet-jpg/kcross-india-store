@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+
+      - name: Print Bun version
+        run: bun --version
+
+      - name: Install dependencies
+        run: |
+          if [ -f bun.lock ] || [ -f bun.lockb ]; then
+            bun ci
+          else
+            bun install --no-save
+          fi
+
+      - name: Type check
+        run: bun run lint
+
+      - name: Security rules lint
+        run: bunx eslint . --max-warnings=0
+
+      - name: Run unit tests
+        run: bunx tsx --test src/utils/storeLogic.test.ts
+
+      - name: Build
+        run: bun run build

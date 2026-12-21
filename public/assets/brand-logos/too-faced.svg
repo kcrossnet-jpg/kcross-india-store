@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" fill="none" role="img" aria-label="Too Faced">
+  <line x1="56" y1="21" x2="264" y2="21" stroke="#DB2777" stroke-width="1.4" />
+  <text x="160" y="54" text-anchor="middle" fill="#1F191C" font-family="'Cormorant Garamond', Georgia, serif" font-size="34" font-style="italic" font-weight="700" letter-spacing="1.4">
+    Too Faced
+  </text>
+  <text x="160" y="72" text-anchor="middle" fill="#DB2777" font-family="'Montserrat', 'Helvetica Neue', Arial, sans-serif" font-size="9" font-weight="700" letter-spacing="3.6">
+    OWN YOUR PRETTY · CALIFORNIA
+  </text>
+</svg>

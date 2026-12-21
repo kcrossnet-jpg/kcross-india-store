@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" fill="none" role="img" aria-label="French Avenue">
+  <rect x="22" y="16" width="52" height="64" rx="26" fill="#16171B" stroke="#B8934A" stroke-width="2" />
+  <rect x="28" y="22" width="40" height="52" rx="20" fill="none" stroke="#B8934A" stroke-width="1" stroke-opacity="0.7" />
+  <text x="48" y="55" text-anchor="middle" fill="#F5E6C8" font-family="'Georgia', 'Times New Roman', serif" font-size="22" font-weight="700" letter-spacing="1.5">
+    FA
+  </text>
+  <text x="88" y="47" fill="#16171B" font-family="'Georgia', 'Times New Roman', serif" font-size="24" font-weight="700" letter-spacing="2.2">
+    FRENCH AVENUE
+  </text>
+  <line x1="89" y1="56" x2="302" y2="56" stroke="#B8934A" stroke-width="1.5" />
+  <text x="90" y="71" fill="#7D6231" font-family="'Montserrat', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="4.6">
+    HAUTE PARFUMERIE
+  </text>
+</svg>

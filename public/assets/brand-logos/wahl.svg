@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 96" fill="none" role="img" aria-label="Wahl Professional Grooming &amp; Clippers">
+  <rect x="20" y="18" width="60" height="60" rx="14" fill="#18181B" stroke="#C8102E" stroke-width="2" />
+  <path d="M35 34L42 62L50 42L58 62L65 34" stroke="#F8FAFC" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="96" y="48" fill="#18181B" font-family="'Georgia', 'Times New Roman', serif" font-size="31" font-weight="700" letter-spacing="4.5">
+    WAHL
+  </text>
+  <line x1="97" y1="57" x2="314" y2="57" stroke="#C8102E" stroke-width="1.8" />
+  <text x="97" y="72" fill="#52525B" font-family="'Montserrat', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" letter-spacing="2.9">
+    PROFESSIONAL · EST. 1919
+  </text>
+</svg>

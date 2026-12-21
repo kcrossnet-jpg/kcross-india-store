@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" fill="none" role="img" aria-label="Lattafa Perfumes">
+  <polygon points="48,16 70,32 70,64 48,80 26,64 26,32" fill="#181412" stroke="#C59B38" stroke-width="2" />
+  <polygon points="48,25 61,48 48,71 35,48" fill="none" stroke="#C59B38" stroke-width="1.6" />
+  <circle cx="48" cy="48" r="3.5" fill="#C59B38" />
+  <text x="86" y="51" fill="#181412" font-family="'Georgia', 'Times New Roman', serif" font-size="33" font-weight="700" letter-spacing="4.5">
+    LATTAFA
+  </text>
+  <line x1="87" y1="59" x2="292" y2="59" stroke="#C59B38" stroke-width="1.6" />
+  <text x="88" y="74" fill="#785B21" font-family="'Montserrat', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="5.4">
+    DUBAI · PERFUMES
+  </text>
+</svg>

@@ -1,0 +1,134 @@
+{
+  "products": [],
+  "priceLogs": [],
+  "inventoryMovements": [],
+  "customers": [],
+  "orders": [],
+  "connection": {
+    "storeName": "kcross india store",
+    "tagline": "India Beauty Commerce",
+    "domain": "https://kcross-india-store.kcross-net.workers.dev",
+    "backupBackendUrl": "",
+    "currency": "INR",
+    "apiKey": "kcb_live_84f9e2c1a7b34092d11e",
+    "webhookUrl": "https://kcross-india-store.kcross-net.workers.dev/api/orders/notify",
+    "webhookEnabled": true,
+    "autoSyncStorefront": true,
+    "lastSyncAt": "2026-12-07T08:28:23.299Z",
+    "syncStatus": "connected"
+  },
+  "webhookLogs": [
+    {
+      "id": "wh_96272744",
+      "event": "backup.restored",
+      "payloadSummary": "Restored backup snapshot (0 products, 0 orders, 0 customers)",
+      "status": "delivered",
+      "statusCode": 200,
+      "createdAt": "2026-12-07T08:28:23.299Z"
+    },
+    {
+      "id": "wh_81eb7d66",
+      "event": "pricing.synced",
+      "payloadSummary": "Synced 5 active INR prices with https://kcross-india-store.kcross-net.workers.dev (HTTP 200)",
+      "status": "delivered",
+      "statusCode": 200,
+      "createdAt": "2026-12-07T05:54:27.664Z"
+    },
+    {
+      "id": "wh_ec09bdf0",
+      "event": "inventory.synced",
+      "payloadSummary": "Synced 5 in-stock SKUs (354 units) with https://kcross-india-store.kcross-net.workers.dev (HTTP 200)",
+      "status": "delivered",
+      "statusCode": 200,
+      "createdAt": "2026-12-07T05:54:25.096Z"
+    },
+    {
+      "id": "wh_9002a31e",
+      "event": "catalog.synced",
+      "payloadSummary": "Synced 5 active products & images with https://kcross-india-store.kcross-net.workers.dev (HTTP 200)",
+      "status": "delivered",
+      "statusCode": 200,
+      "createdAt": "2026-12-07T05:54:22.729Z"
+    },
+    {
+      "id": "wh_97fca31f",
+      "event": "website.verified",
+      "payloadSummary": "Verified live website https://kcross-india-store.kcross-net.workers.dev (HTTP 200 in 118ms)",
+      "status": "delivered",
+      "statusCode": 200,
+      "createdAt": "2026-12-07T05:43:23.613Z"
+    },
+    {
+      "id": "wh_70ac59af",
+      "event": "order.created",
+      "payloadSummary": "Order ORD-KCB-1043 (₹1899) linked to https://kcross-india-store.kcross-net.workers.dev",
+      "status": "delivered",
+      "statusCode": 200,
+      "createdAt": "2026-12-07T05:42:12.841Z"
+    },
+    {
+      "id": "wh_d80aecf2",
+      "event": "website.verified",
+      "payloadSummary": "Verified live website https://kcross-india-store.kcross-net.workers.dev (HTTP 200 in 87ms)",
+      "status": "delivered",
+      "statusCode": 200,
+      "createdAt": "2026-12-07T05:42:06.053Z"
+    },
+    {
+      "id": "wh_491fabac",
+      "event": "website.verified",
+      "payloadSummary": "Verified live website https://kcross-india-store.kcross-net.workers.dev (HTTP 200 in 78ms)",
+      "status": "delivered",
+      "statusCode": 200,
+      "createdAt": "2026-12-07T05:41:46.297Z"
+    },
+    {
+      "id": "wh_e053ef79",
+      "event": "website.verified",
+      "payloadSummary": "Verified live website https://kcross-india-store.kcross-net.workers.dev (HTTP 200 in 95ms)",
+      "status": "delivered",
+      "statusCode": 200,
+      "createdAt": "2026-12-07T05:40:41.997Z"
+    },
+    {
+      "id": "wh_5b18e6a5",
+      "event": "order.shipped",
+      "payloadSummary": "Order ORD-KCB-1041 moved from paid to shipped",
+      "status": "delivered",
+      "statusCode": 200,
+      "createdAt": "2026-11-21T10:54:39.261Z"
+    },
+    {
+      "id": "wh_a29f55f3",
+      "event": "inventory.adjusted",
+      "payloadSummary": "KCB-HAR-005 stock +5 (restock) → 44 left",
+      "status": "delivered",
+      "statusCode": 200,
+      "createdAt": "2026-11-21T10:54:35.786Z"
+    },
+    {
+      "id": "wh_9a87fa5b",
+      "event": "catalog.price.updated",
+      "payloadSummary": "Synced \"Kannauj Damask Rosewater Toning Mist\" (₹899, 1 images) to KCross India Beauty Store",
+      "status": "delivered",
+      "statusCode": 200,
+      "createdAt": "2026-11-14T11:47:02.739Z"
+    },
+    {
+      "id": "wh_7d29fbbb",
+      "event": "catalog.price.updated",
+      "payloadSummary": "Synced \"Kannauj Damask Rosewater Toning Mist\" (₹949, 1 images) to KCross India Beauty Store",
+      "status": "delivered",
+      "statusCode": 200,
+      "createdAt": "2026-11-14T11:46:10.482Z"
+    },
+    {
+      "id": "wh_seed_1",
+      "event": "catalog.price.updated",
+      "payloadSummary": "Synced 5 active products & live INR prices to KCross India Beauty Store",
+      "status": "delivered",
+      "statusCode": 200,
+      "createdAt": "2026-11-14T11:45:43.009Z"
+    }
+  ]
+}
