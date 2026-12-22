@@ -1,6 +1,6 @@
 import { FirebaseApp, initializeApp } from 'firebase/app';
 import { Auth, getAuth, GoogleAuthProvider } from 'firebase/auth';
-import { doc, Firestore, getDocFromServer, getFirestore } from 'firebase/firestore';
+import { doc, Firestore, getDocFromServer, initializeFirestore } from 'firebase/firestore';
 import { mapEnvToRawFirebaseConfig, resolveFirebaseConfig } from './utils/firebaseConfig';
 
 const localFallback = __LOCAL_FIREBASE_CONFIG__ || {};
@@ -39,7 +39,15 @@ let googleProviderInstance: GoogleAuthProvider | null = null;
 
 if (isFirebaseConfigured) {
   app = initializeApp(firebaseConfig);
-  dbInstance = firestoreDatabaseId ? getFirestore(app, firestoreDatabaseId) : getFirestore(app);
+  const targetDatabaseId =
+    firestoreDatabaseId && firestoreDatabaseId !== '(default)'
+      ? firestoreDatabaseId
+      : undefined;
+  dbInstance = initializeFirestore(
+    app,
+    { experimentalAutoDetectLongPolling: true },
+    targetDatabaseId
+  );
   authInstance = getAuth(app);
   googleProviderInstance = new GoogleAuthProvider();
 }
@@ -113,8 +121,16 @@ async function testConnection() {
   try {
     await getDocFromServer(doc(dbInstance, 'test', 'connection'));
   } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Please check your Firebase configuration.');
+    const code =
+      error && typeof error === 'object' && 'code' in error
+        ? String((error as { code?: unknown }).code)
+        : '';
+    // Default-deny Firestore rules return permission-denied / unauthenticated, confirming DB is reachable.
+    if (code === 'permission-denied' || code === 'unauthenticated' || code === 'unavailable') {
+      return;
+    }
+    if (code === 'not-found') {
+      console.error('Please check your Firebase Firestore database ID.');
     }
   }
 }

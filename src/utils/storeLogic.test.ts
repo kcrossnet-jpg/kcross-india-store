@@ -4626,3 +4626,40 @@ test('every product across Fragrance, Hair, Skin, Makeup, Bath & Body, Mom & Bab
   const invalid = estimateDeliveryForPincode('00123');
   assert.equal(invalid.valid, false);
 });
+
+test('Supabase config helpers validate HTTPS URLs, reject secret keys, and resolve VITE_/NEXT_PUBLIC_ variables', async () => {
+  const {
+    isValidSupabasePublishableKey,
+    isValidSupabaseUrl,
+    resolveSupabasePublicConfig,
+  } = await import('./supabaseConfig');
+
+  assert.equal(isValidSupabaseUrl('https://sampleproject.supabase.co'), true);
+  assert.equal(isValidSupabaseUrl('http://sampleproject.supabase.co'), false);
+  assert.equal(isValidSupabaseUrl('https://localhost:54321'), false);
+  assert.equal(isValidSupabaseUrl('https://127.0.0.1'), false);
+  assert.equal(isValidSupabaseUrl('https://your-project.supabase.co'), false);
+
+  assert.equal(isValidSupabasePublishableKey('sb_publishable_fakeExampleKey12345'), true);
+  assert.equal(isValidSupabasePublishableKey('sb_secret_fakeSecretKey12345'), false);
+  assert.equal(isValidSupabasePublishableKey('short'), false);
+
+  assert.deepEqual(
+    resolveSupabasePublicConfig({
+      NEXT_PUBLIC_SUPABASE_URL: 'https://sampleproject.supabase.co/',
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_fakeExampleKey12345',
+    }),
+    {
+      url: 'https://sampleproject.supabase.co',
+      publishableKey: 'sb_publishable_fakeExampleKey12345',
+    }
+  );
+  assert.equal(
+    resolveSupabasePublicConfig({
+      VITE_SUPABASE_URL: 'https://sampleproject.supabase.co',
+      VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_secret_shouldBeRejected12345',
+    }),
+    null
+  );
+});
+
