@@ -12,8 +12,10 @@ import {
   Lock,
   Mail,
   QrCode,
+  RefreshCw,
   ShieldCheck,
   Smartphone,
+  XCircle,
 } from 'lucide-react';
 import QRCode from 'qrcode';
 import { PRODUCTS } from '../data/catalog';
@@ -48,6 +50,14 @@ import {
   verifyRazorpayPaymentOnServer,
 } from '../services/razorpayService';
 import { fetchGooglePayGatewayConfig } from '../services/googlePayService';
+import {
+  cancelYoupiPaymentSession,
+  createYoupiPaymentSession,
+  fetchYoupiGatewayConfig,
+  fetchYoupiPaymentStatus,
+  isSafeYoupiCheckoutUrl,
+  YoupiSessionResponse,
+} from '../services/youpiService';
 import {
   buildGooglePayDeeplink,
   buildGooglePayGstBreakup,
@@ -104,8 +114,14 @@ export const PaymentGatewayView: React.FC<PaymentGatewayViewProps> = ({
   const [codConfirmed, setCodConfirmed] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [gatewayError, setGatewayError] = useState<string | null>(null);
-  const [gatewayProvider, setGatewayProvider] = useState<'razorpay' | 'gpay'>('razorpay');
+  const [gatewayProvider, setGatewayProvider] = useState<'youpi' | 'razorpay' | 'gpay'>('youpi');
   const [gatewayMode, setGatewayMode] = useState<'live' | 'sandbox'>('sandbox');
+  const [youpiMode, setYoupiMode] = useState<'live' | 'sandbox'>('sandbox');
+  const [youpiConfigured, setYoupiConfigured] = useState(false);
+  const [youpiSession, setYoupiSession] = useState<YoupiSessionResponse | null>(null);
+  const [youpiPendingOrderNo, setYoupiPendingOrderNo] = useState<string | null>(null);
+  const [youpiUtr, setYoupiUtr] = useState('');
+  const [youpiStatusLoading, setYoupiStatusLoading] = useState(false);
   const [gpayMode, setGpayMode] = useState<'live' | 'sandbox'>('sandbox');
   const [gpayMcc, setGpayMcc] = useState('5977');
   const [gpayGstIn, setGpayGstIn] = useState('29ABCDE1234F2Z5');
@@ -144,6 +160,11 @@ export const PaymentGatewayView: React.FC<PaymentGatewayViewProps> = ({
       if (cfg.merchantName) setMerchantName(sanitizeMerchantUpiName(cfg.merchantName));
       if (cfg.mcc) setGpayMcc(cfg.mcc);
       if (cfg.gstIn) setGpayGstIn(cfg.gstIn);
+    });
+    void fetchYoupiGatewayConfig().then((cfg) => {
+      if (!active) return;
+      setYoupiMode(cfg.mode);
+      setYoupiConfigured(cfg.configured);
     });
     return () => {
       active = false;
@@ -544,6 +565,51 @@ export const PaymentGatewayView: React.FC<PaymentGatewayViewProps> = ({
     );
   }
 
+  const handleRefreshYoupiStatus = async () => {
+    if (!youpiSession?.paymentId) return;
+    setYoupiStatusLoading(true);
+    setGatewayError(null);
+    try {
+      const statusResp = await fetchYoupiPaymentStatus(youpiSession.paymentId);
+      setYoupiSession((prev) =>
+        prev
+          ? {
+              ...prev,
+              status: statusResp.status,
+              mode: statusResp.mode,
+              utr: statusResp.utr ?? prev.utr,
+            }
+          : prev
+      );
+      if (statusResp.status === 'FAILED' || statusResp.status === 'EXPIRED' || statusResp.status === 'CANCELLED') {
+        setGatewayError(`YouPI-PG session is ${statusResp.status}. You can start a new session below.`);
+      }
+    } catch (err) {
+      setGatewayError(
+        err instanceof Error ? err.message : 'Unable to refresh YouPI-PG payment status.'
+      );
+    } finally {
+      setYoupiStatusLoading(false);
+    }
+  };
+
+  const handleCancelYoupiSession = async () => {
+    if (!youpiSession?.paymentId) return;
+    setYoupiStatusLoading(true);
+    setGatewayError(null);
+    try {
+      const res = await cancelYoupiPaymentSession(youpiSession.paymentId);
+      setYoupiSession((prev) => (prev ? { ...prev, status: res.status } : prev));
+      setYoupiPendingOrderNo(null);
+    } catch (err) {
+      setGatewayError(
+        err instanceof Error ? err.message : 'Unable to cancel YouPI-PG payment session.'
+      );
+    } finally {
+      setYoupiStatusLoading(false);
+    }
+  };
+
   const handleConfirmPaymentAndOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     setGatewayError(null);
@@ -563,13 +629,15 @@ export const PaymentGatewayView: React.FC<PaymentGatewayViewProps> = ({
       return;
     }
 
+    const isYoupiDirect = method === 'UPI' && gatewayProvider === 'youpi';
     const isGooglePayDirect = method === 'UPI' && gatewayProvider === 'gpay';
+    const cleanYoupiUtr = youpiUtr.trim().toUpperCase();
     const trimmedUpiId = upiId.trim();
     const paymentInput = {
       method,
       upiMode,
       upiId: trimmedUpiId,
-      qrConfirmed: isGooglePayDirect ? true : qrConfirmed,
+      qrConfirmed: isGooglePayDirect || isYoupiDirect ? true : qrConfirmed,
       cardHolder,
       cardNumber,
       cardExpiry,
@@ -577,7 +645,12 @@ export const PaymentGatewayView: React.FC<PaymentGatewayViewProps> = ({
       codConfirmed,
     };
 
-    if (!isGooglePayDirect) {
+    if (isYoupiDirect && cleanYoupiUtr && !/^[A-Z0-9]{6,32}$/.test(cleanYoupiUtr)) {
+      setErrors({ youpiUtr: 'Enter a valid 6–32 character alphanumeric UTR reference.' });
+      return;
+    }
+
+    if (!isGooglePayDirect && !isYoupiDirect) {
       const validation = validatePaymentDetails(paymentInput);
       setErrors(validation);
       if (Object.keys(validation).length > 0) return;
@@ -587,18 +660,98 @@ export const PaymentGatewayView: React.FC<PaymentGatewayViewProps> = ({
 
     setIsProcessing(true);
     try {
-      const orderNumber = generateOrderNumber();
+      const orderNumber =
+        method === 'UPI' && gatewayProvider === 'youpi' && youpiPendingOrderNo
+          ? youpiPendingOrderNo
+          : generateOrderNumber();
       let paymentLabel = formatMaskedPaymentLabel(paymentInput);
       let paymentRef = generatePaymentReference(method);
       let razorpayOrderId: string | undefined;
       let razorpayPaymentId: string | undefined;
       let gpayTransactionId: string | undefined;
       let gpayInvoiceNo: string | undefined;
+      let youpiPaymentId: string | undefined;
 
       if ((method === 'UPI' || method === 'Card') && totals.total >= 1) {
         const isQrChannel = method === 'UPI' && upiMode === 'qr';
 
-        if (gatewayProvider === 'gpay') {
+        if (gatewayProvider === 'youpi') {
+          const verifiedStatuses = new Set([
+            'OBSERVED_SUCCESS',
+            'RECONCILED',
+            'SUCCESS',
+            'MANUAL_REVIEW',
+          ]);
+          const terminalStatuses = new Set(['FAILED', 'EXPIRED', 'CANCELLED']);
+          const canReuseSession =
+            youpiSession !== null &&
+            !terminalStatuses.has(youpiSession.status) &&
+            youpiPendingOrderNo === orderNumber;
+
+          let session = canReuseSession ? youpiSession : null;
+          if (!session) {
+            session = await createYoupiPaymentSession({
+              orderId: orderNumber,
+              amountInRupees: totals.total,
+              method: cleanYoupiUtr ? 'MANUAL_UPI' : 'UPI',
+              customer: {
+                name: draft.customerName.trim(),
+                email: draft.email.trim(),
+                ...(draft.phoneNumber?.trim() ? { phoneNumber: draft.phoneNumber.trim() } : {}),
+              },
+              description: `Order ${orderNumber} · kcross india store`,
+              returnUrl:
+                typeof window !== 'undefined'
+                  ? `${window.location.origin}/?order=${encodeURIComponent(orderNumber)}`
+                  : undefined,
+              metadata: {
+                city: draft.city.trim(),
+                pinCode: draft.pinCode.trim(),
+                ...(totals.couponCode ? { coupon: totals.couponCode } : {}),
+                ...(cleanYoupiUtr ? { utr: cleanYoupiUtr } : {}),
+              },
+            });
+            setYoupiSession(session);
+            setYoupiMode(session.mode);
+            setYoupiPendingOrderNo(orderNumber);
+          } else if (session.mode === 'live' && !verifiedStatuses.has(session.status)) {
+            const refreshed = await fetchYoupiPaymentStatus(session.paymentId);
+            session = {
+              ...session,
+              status: refreshed.status,
+              mode: refreshed.mode,
+              utr: refreshed.utr ?? session.utr,
+            };
+            setYoupiSession(session);
+            setYoupiMode(refreshed.mode);
+          }
+
+          if (terminalStatuses.has(session.status)) {
+            setYoupiPendingOrderNo(null);
+            throw new Error(
+              `YouPI-PG payment session ended with status ${session.status}. Please try again.`
+            );
+          }
+
+          if (
+            session.mode === 'live' &&
+            !verifiedStatuses.has(session.status) &&
+            !cleanYoupiUtr
+          ) {
+            setGatewayError(
+              'Complete the UPI payment in the YouPI-PG Checkout window, then click Check Status or enter your UTR reference to confirm.'
+            );
+            setIsProcessing(false);
+            return;
+          }
+
+          youpiPaymentId = session.paymentId;
+          paymentRef = cleanYoupiUtr || session.utr || session.paymentId;
+          paymentLabel =
+            session.mode === 'live'
+              ? `YouPI-PG UPI (${verifiedStatuses.has(session.status) ? session.status : 'MANUAL_REVIEW'})`
+              : 'YouPI-PG (Sandbox UPI)';
+        } else if (gatewayProvider === 'gpay') {
           const cleanName = sanitizeMerchantUpiName(merchantName);
           const tr = qrTxRef;
           const invoiceNo = gpayPreview?.invoiceNo || `INV-${tr}`;
@@ -733,7 +886,7 @@ export const PaymentGatewayView: React.FC<PaymentGatewayViewProps> = ({
 
       const placedAt = new Date().toISOString();
       const placedStep = ORDER_TIMELINE_STEPS[0];
-      const gatewayRefId = razorpayOrderId || gpayInvoiceNo;
+      const gatewayRefId = youpiPaymentId || razorpayOrderId || gpayInvoiceNo;
       const newOrder: OrderRecord = {
         ...(authUserUid ? { uid: authUserUid } : {}),
         orderNumber,
@@ -902,6 +1055,7 @@ export const PaymentGatewayView: React.FC<PaymentGatewayViewProps> = ({
                 <h2 className="font-display text-xl font-medium text-[#241115]">
                   UPI Instant Payment
                 </h2>
+                {gatewayProvider === 'razorpay' && (
                 <div className="inline-flex rounded-lg border border-[#EFE3E3] bg-[#FDFBF9] p-0.5 text-xs font-semibold">
                   <button
                     type="button"
@@ -932,9 +1086,10 @@ export const PaymentGatewayView: React.FC<PaymentGatewayViewProps> = ({
                     Enter UPI ID
                   </button>
                 </div>
+                )}
               </div>
 
-              {/* Payment Gateway Selector: Razorpay vs Google Pay */}
+              {/* Payment Gateway Selector: YouPI-PG vs Razorpay vs Google Pay */}
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#EFE3E3] bg-[#FDFBF9] px-3.5 py-2.5 text-xs">
                 <span className="font-semibold text-[#593E43]">Payment Gateway</span>
                 <div
@@ -942,6 +1097,23 @@ export const PaymentGatewayView: React.FC<PaymentGatewayViewProps> = ({
                   role="group"
                   aria-label="Payment gateway provider"
                 >
+                  <button
+                    type="button"
+                    aria-pressed={gatewayProvider === 'youpi'}
+                    onClick={() => {
+                      setGatewayProvider('youpi');
+                      setErrors({});
+                      setGatewayError(null);
+                      setGpayFallback(null);
+                    }}
+                    className={`rounded-md px-3 py-1.5 whitespace-nowrap transition-colors ${
+                      gatewayProvider === 'youpi'
+                        ? 'bg-[#1E462A] text-white'
+                        : 'text-[#593E43] hover:text-[#241115]'
+                    }`}
+                  >
+                    YouPI-PG
+                  </button>
                   <button
                     type="button"
                     aria-pressed={gatewayProvider === 'razorpay'}
@@ -979,7 +1151,133 @@ export const PaymentGatewayView: React.FC<PaymentGatewayViewProps> = ({
                 </div>
               </div>
 
-              {gatewayProvider === 'gpay' ? (
+              {gatewayProvider === 'youpi' ? (
+                <div className="rounded-xl border border-[#CFE3D4] bg-[#F4FAF6] p-4 sm:p-5 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#CFE3D4] pb-3">
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1E462A] text-white">
+                        <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-semibold text-[#241115]">
+                          YouPI-PG Self-Hosted UPI Gateway
+                        </p>
+                        <p className="text-[11px] text-[#593E43]">
+                          {youpiMode === 'live'
+                            ? 'Connected to live YouPI-PG V2 Payment Core'
+                            : 'Sandbox Mode · INR'}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="font-mono-num text-sm font-bold text-[#1E462A] tabular-nums">
+                      {formatINR(totals.total)}
+                    </span>
+                  </div>
+
+                  {!youpiConfigured && (
+                    <p className="rounded-lg border border-[#CFE3D4] bg-white px-3.5 py-2.5 text-[11px] text-[#593E43] leading-relaxed">
+                      Running in <strong>Sandbox Mode</strong> until your self-hosted YouPI-PG
+                      service is connected. Start YouPI-PG separately and set{' '}
+                      <span className="font-mono-num text-[#241115]">YOUPI_API_URL</span>,{' '}
+                      <span className="font-mono-num text-[#241115]">YOUPI_MERCHANT_ID</span>,{' '}
+                      <span className="font-mono-num text-[#241115]">YOUPI_MERCHANT_API_KEY</span>
+                      , and{' '}
+                      <span className="font-mono-num text-[#241115]">YOUPI_WEBHOOK_SECRET</span>{' '}
+                      on the server.
+                    </p>
+                  )}
+
+                  {youpiSession && (
+                    <div className="rounded-lg border border-[#CFE3D4] bg-white p-3.5 space-y-3 text-xs">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                          <span className="text-[#755A60] block text-[11px]">Payment ID</span>
+                          <span className="font-mono-num font-semibold text-[#241115] break-all">
+                            {youpiSession.paymentId}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-[#755A60] block text-[11px]">Status</span>
+                          <span className="font-mono-num font-semibold text-[#1E462A]">
+                            {youpiSession.status}
+                            {typeof youpiSession.queuePosition === 'number'
+                              ? ` · Queue #${youpiSession.queuePosition}`
+                              : ''}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        {isSafeYoupiCheckoutUrl(youpiSession.checkoutUrl) && (
+                          <a
+                            href={youpiSession.checkoutUrl!}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#1E462A] px-3 py-2 text-xs font-semibold text-white hover:bg-[#163620]"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Open YouPI-PG Checkout</span>
+                          </a>
+                        )}
+                        <button
+                          type="button"
+                          onClick={handleRefreshYoupiStatus}
+                          disabled={youpiStatusLoading}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#CFE3D4] bg-[#F4FAF6] px-3 py-2 text-xs font-semibold text-[#1E462A] hover:bg-[#E7F4EB] disabled:opacity-60"
+                        >
+                          <RefreshCw
+                            className={`h-3.5 w-3.5 ${youpiStatusLoading ? 'animate-spin' : ''}`}
+                            aria-hidden="true"
+                          />
+                          <span>Check Status</span>
+                        </button>
+                        {youpiSession.status !== 'CANCELLED' &&
+                          youpiSession.status !== 'FAILED' &&
+                          youpiSession.status !== 'EXPIRED' && (
+                            <button
+                              type="button"
+                              onClick={handleCancelYoupiSession}
+                              disabled={youpiStatusLoading}
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-[#EFE3E3] bg-white px-3 py-2 text-xs font-semibold text-[#755A60] hover:border-[#B91C1C] hover:text-[#B91C1C] disabled:opacity-60"
+                            >
+                              <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Cancel Session</span>
+                            </button>
+                          )}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="youpi-utr"
+                      className="block text-xs font-medium text-[#593E43]"
+                    >
+                      Optional UTR / Bank Reference (for Manual UPI verification)
+                    </label>
+                    <input
+                      id="youpi-utr"
+                      type="text"
+                      value={youpiUtr}
+                      onChange={(e) => {
+                        setYoupiUtr(e.target.value.replace(/[^a-zA-Z0-9]/g, '').slice(0, 32));
+                        if (errors.youpiUtr) {
+                          setErrors((prev) => {
+                            const next = { ...prev };
+                            delete next.youpiUtr;
+                            return next;
+                          });
+                        }
+                      }}
+                      placeholder="e.g. 423198765432"
+                      className="w-full rounded-lg border border-[#CFE3D4] bg-white px-3.5 py-2.5 text-sm font-mono-num text-[#241115] placeholder:text-[#A08A8E] focus:border-[#1E462A] focus:outline-none"
+                    />
+                    {errors.youpiUtr && (
+                      <p className="text-xs text-[#B91C1C]">{errors.youpiUtr}</p>
+                    )}
+                  </div>
+                </div>
+              ) : gatewayProvider === 'gpay' ? (
                 <div className="rounded-xl border border-[#DCE8FC] bg-[#F6F9FF] p-4 sm:p-5 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DCE8FC] pb-3">
                     <div className="flex items-center gap-2.5">
@@ -1375,25 +1673,39 @@ export const PaymentGatewayView: React.FC<PaymentGatewayViewProps> = ({
                 <span>
                   Processed via{' '}
                   <strong>
-                    {gatewayProvider === 'gpay'
-                      ? 'Google Pay (tez.google.com/pay)'
-                      : 'Razorpay Gateway'}
+                    {gatewayProvider === 'youpi'
+                      ? 'YouPI-PG (Self-Hosted UPI)'
+                      : gatewayProvider === 'gpay'
+                        ? 'Google Pay (tez.google.com/pay)'
+                        : 'Razorpay Gateway'}
                   </strong>{' '}
                   (
-                  {(gatewayProvider === 'gpay' ? gpayMode : gatewayMode) === 'live'
+                  {(gatewayProvider === 'youpi'
+                    ? youpiMode
+                    : gatewayProvider === 'gpay'
+                      ? gpayMode
+                      : gatewayMode) === 'live'
                     ? 'Live Checkout'
-                    : 'Test Mode · INR'}
+                    : 'Sandbox Mode · INR'}
                   )
                 </span>
               </div>
-              {(gatewayProvider === 'gpay'
-                ? gpayPreview?.invoiceNo
-                : activeRazorpayOrderId) && (
+              {(gatewayProvider === 'youpi'
+                ? youpiSession?.paymentId
+                : gatewayProvider === 'gpay'
+                  ? gpayPreview?.invoiceNo
+                  : activeRazorpayOrderId) && (
                 <span className="font-mono-num text-[11px] text-[#755A60]">
-                  {gatewayProvider === 'gpay' ? 'Invoice:' : 'Order:'}{' '}
-                  {gatewayProvider === 'gpay'
-                    ? gpayPreview?.invoiceNo
-                    : activeRazorpayOrderId}
+                  {gatewayProvider === 'youpi'
+                    ? 'Payment:'
+                    : gatewayProvider === 'gpay'
+                      ? 'Invoice:'
+                      : 'Order:'}{' '}
+                  {gatewayProvider === 'youpi'
+                    ? youpiSession?.paymentId
+                    : gatewayProvider === 'gpay'
+                      ? gpayPreview?.invoiceNo
+                      : activeRazorpayOrderId}
                 </span>
               )}
             </div>
@@ -1414,9 +1726,11 @@ export const PaymentGatewayView: React.FC<PaymentGatewayViewProps> = ({
               type="submit"
               disabled={isProcessing || !orderGate.allowed || !isPaymentMethodAvailable(method)}
               className={`w-full inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3.5 text-sm font-semibold text-white transition-colors disabled:opacity-60 ${
-                method === 'UPI' && gatewayProvider === 'gpay'
-                  ? 'bg-[#1A73E8] hover:bg-[#1557B0]'
-                  : 'bg-[#B91C1C] hover:bg-[#991B1B]'
+                method === 'UPI' && gatewayProvider === 'youpi'
+                  ? 'bg-[#1E462A] hover:bg-[#163620]'
+                  : method === 'UPI' && gatewayProvider === 'gpay'
+                    ? 'bg-[#1A73E8] hover:bg-[#1557B0]'
+                    : 'bg-[#B91C1C] hover:bg-[#991B1B]'
               }`}
             >
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
@@ -1424,18 +1738,29 @@ export const PaymentGatewayView: React.FC<PaymentGatewayViewProps> = ({
                 {isProcessing
                   ? method === 'COD'
                     ? 'Confirming COD Order...'
-                    : gatewayProvider === 'gpay'
-                      ? 'Processing Google Pay...'
-                      : 'Verifying Razorpay Payment...'
+                    : gatewayProvider === 'youpi'
+                      ? 'Connecting to YouPI-PG...'
+                      : gatewayProvider === 'gpay'
+                        ? 'Processing Google Pay...'
+                        : 'Verifying Razorpay Payment...'
                   : method === 'COD'
                     ? `Confirm & Place Order · ${formatINR(totals.total)}`
-                    : gatewayProvider === 'gpay'
-                      ? gpayManualConfirmed
-                        ? `Confirm Google Pay UPI Order · ${formatINR(totals.total)}`
-                        : `Pay ${formatINR(totals.total)} via Google Pay`
-                      : method === 'UPI' && upiMode === 'qr'
-                        ? `Confirm UPI QR Payment · ${formatINR(totals.total)}`
-                        : `Pay ${formatINR(totals.total)} via Razorpay`}
+                    : gatewayProvider === 'youpi'
+                      ? youpiSession &&
+                        youpiSession.mode === 'live' &&
+                        !['OBSERVED_SUCCESS', 'RECONCILED', 'SUCCESS', 'MANUAL_REVIEW'].includes(
+                          youpiSession.status
+                        ) &&
+                        !youpiUtr.trim()
+                        ? `Verify YouPI-PG Payment · ${formatINR(totals.total)}`
+                        : `Pay ${formatINR(totals.total)} via YouPI-PG`
+                      : gatewayProvider === 'gpay'
+                        ? gpayManualConfirmed
+                          ? `Confirm Google Pay UPI Order · ${formatINR(totals.total)}`
+                          : `Pay ${formatINR(totals.total)} via Google Pay`
+                        : method === 'UPI' && upiMode === 'qr'
+                          ? `Confirm UPI QR Payment · ${formatINR(totals.total)}`
+                          : `Pay ${formatINR(totals.total)} via Razorpay`}
               </span>
             </button>
             <p className="text-[11px] text-[#755A60] text-center">
