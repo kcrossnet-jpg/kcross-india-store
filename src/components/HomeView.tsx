@@ -3,6 +3,7 @@ import { ArrowRight, Calendar, MapPin, RefreshCw, Sparkles, Truck } from 'lucide
 import { BRANDS, CATEGORIES, PRODUCTS, SERVICES, STORES } from '../data/catalog';
 import { ActiveView, CategoryId, Product } from '../types/store';
 import {
+  buildProductPath,
   CuratedEditTab,
   selectCuratedEditProducts,
   validateEmail,
@@ -133,10 +134,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
             {/* Right Hero Showcase Grid */}
             <div className="lg:col-span-6 grid grid-cols-2 gap-3 sm:gap-4">
               {heroProducts.map((item) => (
-                <button
+                <a
                   key={item.id}
-                  type="button"
-                  onClick={() => onSelectProduct(item)}
+                  href={buildProductPath(item.slug)}
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    onSelectProduct(item);
+                  }}
                   className="group flex flex-col justify-between rounded-xl border border-white/25 bg-white/95 p-2.5 sm:p-3.5 text-left shadow-sm transition-transform duration-200 hover:-translate-y-0.5 hover:bg-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4D59A]"
                 >
                   <ProductArt
@@ -156,7 +161,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       {item.name}
                     </span>
                   </div>
-                </button>
+                </a>
               ))}
             </div>
           </div>

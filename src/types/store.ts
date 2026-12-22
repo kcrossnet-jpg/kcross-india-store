@@ -282,6 +282,7 @@ export interface CustomerProfile {
 export type ActiveView =
   | 'home'
   | 'catalog'
+  | 'product'
   | 'brands'
   | 'services'
   | 'offers'

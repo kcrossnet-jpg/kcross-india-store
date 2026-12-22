@@ -2148,3 +2148,80 @@ export function buildReorderItems(order: OrderRecord, catalog: Product[]): CartI
   return nextItems;
 }
 
+export function buildProductPath(slug: string): string {
+  const clean = slug.trim();
+  if (!clean) return '/';
+  return `/products/${encodeURIComponent(clean)}`;
+}
+
+export function resolveProductFromPathname(catalog: Product[], pathname: string): Product | null {
+  if (!pathname) return null;
+  const match = /^\/products\/([^/?#]+)\/?$/.exec(pathname.trim());
+  if (!match) return null;
+  let decodedSlug = '';
+  try {
+    decodedSlug = decodeURIComponent(match[1]).trim().toLowerCase();
+  } catch {
+    return null;
+  }
+  if (!decodedSlug) return null;
+  return catalog.find((p) => p.slug.toLowerCase() === decodedSlug) ?? null;
+}
+
+export interface PincodeDeliveryEstimate {
+  valid: boolean;
+  message: string;
+  etaLabel?: string;
+  codAvailable?: boolean;
+}
+
+const METRO_PINCODE_PREFIXES = new Set([
+  '110', '122', '201', // Delhi NCR
+  '400', '401', '411', // Mumbai & Pune
+  '560', // Bengaluru
+  '500', // Hyderabad
+  '600', // Chennai
+  '700', // Kolkata
+  '380', // Ahmedabad
+]);
+
+export function estimateDeliveryForPincode(rawPincode: string): PincodeDeliveryEstimate {
+  const pin = rawPincode.replace(/\s+/g, '');
+  if (!/^[1-9][0-9]{5}$/.test(pin)) {
+    return {
+      valid: false,
+      message: 'Enter a valid 6-digit Indian pincode.',
+    };
+  }
+  const prefix = pin.slice(0, 3);
+  const isMetro = METRO_PINCODE_PREFIXES.has(prefix);
+  const etaLabel = isMetro ? 'Estimated delivery in 2–4 working days' : 'Estimated delivery in 4–7 working days';
+  return {
+    valid: true,
+    etaLabel,
+    codAvailable: true,
+    message: `Delivery available to ${pin}. ${etaLabel}. Cash on Delivery eligible.`,
+  };
+}
+
+export function buildRelatedProducts(
+  catalog: Product[],
+  currentProduct: Product,
+  limit = 12
+): { items: Product[]; sameBrandOnly: boolean } {
+  const brandLower = currentProduct.brand.toLowerCase();
+  const sameBrand = catalog.filter(
+    (p) => p.id !== currentProduct.id && p.inStock && p.brand.toLowerCase() === brandLower
+  );
+  if (sameBrand.length >= Math.min(5, limit)) {
+    return { items: sameBrand.slice(0, limit), sameBrandOnly: true };
+  }
+  const seen = new Set<string>([currentProduct.id, ...sameBrand.map((p) => p.id)]);
+  const sameCategory = catalog.filter(
+    (p) => !seen.has(p.id) && p.inStock && p.category === currentProduct.category
+  );
+  return {
+    items: [...sameBrand, ...sameCategory].slice(0, limit),
+    sameBrandOnly: sameCategory.length === 0,
+  };
+}

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Heart, Plus } from 'lucide-react';
 import { Product } from '../types/store';
-import { formatINR, getDiscountPercent } from '../utils/storeLogic';
+import { buildProductPath, formatINR, getDiscountPercent } from '../utils/storeLogic';
 import { ProductArt } from './ProductArt';
 
 interface ProductCardProps {
@@ -20,13 +20,20 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onToggleWishlist,
 }) => {
   const discount = getDiscountPercent(product.price, product.mrp);
+  const productHref = buildProductPath(product.slug);
+
+  const handleOpenLink = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    onSelect(product);
+  };
 
   return (
     <article className="group flex flex-col bg-white border border-[#EFE3E3] rounded-xl overflow-hidden transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(61,8,20,0.08)]">
       <div className="relative">
-        <button
-          type="button"
-          onClick={() => onSelect(product)}
+        <a
+          href={productHref}
+          onClick={handleOpenLink}
           className="block w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C1C]"
           aria-label={`View details for ${product.brand} ${product.name}`}
         >
@@ -39,7 +46,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             imageAlt={`${product.brand} ${product.name}`}
             className="aspect-[4/3] w-full"
           />
-        </button>
+        </a>
 
         <button
           type="button"
@@ -74,13 +81,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => onSelect(product)}
+        <a
+          href={productHref}
+          onClick={handleOpenLink}
           className="mt-1.5 text-left text-base font-semibold leading-snug text-[#241115] hover:text-[#B91C1C] transition-colors focus-visible:outline-none"
         >
           {product.name}
-        </button>
+        </a>
 
         <p className="mt-1 text-xs text-[#755A60] line-clamp-1">{product.subtitle}</p>
 

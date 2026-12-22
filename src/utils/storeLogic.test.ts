@@ -3,13 +3,17 @@ import assert from 'node:assert/strict';
 import { PRODUCTS, SEEDED_ORDERS } from '../data/catalog';
 import { mapEnvToRawFirebaseConfig, resolveFirebaseConfig } from './firebaseConfig';
 import {
+  buildProductPath,
+  buildRelatedProducts,
   calculateCartTotals,
   canPlaceOrder,
+  estimateDeliveryForPincode,
   filterProducts,
   formatINR,
   formatOrderItemsSummary,
   getLocalIsoDate,
   lookupOrder,
+  resolveProductFromPathname,
   validateBookingForm,
   validateCheckoutForm,
   validateContactForm,
@@ -4782,4 +4786,42 @@ test('removed fragrance imports stay absent while Narciso Rodriguez (20), Moschi
   assert.equal(new Set(PRODUCTS.map((p) => p.slug)).size, PRODUCTS.length);
 });
 
+test('every product across Fragrance, Hair, Skin, Makeup, Bath & Body, Mom & Baby, and Appliances resolves to its own dedicated /products/:slug page', () => {
+  const departments = ['fragrance', 'hair', 'skin', 'makeup', 'bath-body', 'mom-baby', 'appliances'] as const;
+  for (const dept of departments) {
+    const deptItems = PRODUCTS.filter((p) => p.category === dept);
+    assert.ok(deptItems.length > 0, `Expected products in department: ${dept}`);
+  }
+  const appliances = PRODUCTS.filter((p) => p.category === 'appliances');
+  assert.equal(appliances.length, 94);
 
+  for (const prod of PRODUCTS) {
+    const prodPath = buildProductPath(prod.slug);
+    assert.ok(prodPath.startsWith('/products/'));
+    const resolved = resolveProductFromPathname(PRODUCTS, prodPath);
+    assert.ok(resolved, `Failed to resolve ${prodPath}`);
+    assert.equal(resolved.id, prod.id);
+  }
+
+  assert.equal(resolveProductFromPathname(PRODUCTS, '/'), null);
+  assert.equal(resolveProductFromPathname(PRODUCTS, '/products/does-not-exist-xyz'), null);
+  assert.equal(resolveProductFromPathname(PRODUCTS, '/products/%E0%A4%A'), null);
+
+  const sampleAppliance = appliances.find((p) => p.brand === 'Ikonic Professional') ?? appliances[0];
+  const related = buildRelatedProducts(PRODUCTS, sampleAppliance, 12);
+  assert.equal(related.sameBrandOnly, true);
+  assert.ok(related.items.length >= 5 && related.items.length <= 12);
+  assert.ok(related.items.every((p) => p.id !== sampleAppliance.id && p.brand === sampleAppliance.brand));
+
+  const metro = estimateDeliveryForPincode('400001');
+  assert.equal(metro.valid, true);
+  assert.equal(metro.codAvailable, true);
+  assert.ok(metro.message.includes('2–4 working days'));
+
+  const regional = estimateDeliveryForPincode('302001');
+  assert.equal(regional.valid, true);
+  assert.ok(regional.message.includes('4–7 working days'));
+
+  const invalid = estimateDeliveryForPincode('00123');
+  assert.equal(invalid.valid, false);
+});

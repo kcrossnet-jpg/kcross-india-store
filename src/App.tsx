@@ -31,6 +31,7 @@ import {
   ServiceBooking,
 } from './types/store';
 import {
+  buildProductPath,
   buildReorderItems,
   calculateCartTotals,
   canPlaceOrder,
@@ -43,6 +44,7 @@ import {
   ORDER_TIMELINE_STEPS,
   OrderMetadataOverride,
   resolveBrandAutoDepartment,
+  resolveProductFromPathname,
   selectUserOnlyBookings,
   selectUserOnlyOrders,
   validateOtpCodeInput,
@@ -77,7 +79,7 @@ import {
   PWAInstallButton,
 } from './components/MobileAppInstall';
 import { PaymentGatewayView } from './components/PaymentGatewayView';
-import { ProductDetailModal } from './components/ProductDetailModal';
+import { ProductDetailPage } from './components/ProductDetailPage';
 import { ServicesView } from './components/ServicesView';
 import { SocialMediaLinks } from './components/SocialMediaLinks';
 
@@ -98,7 +100,11 @@ function loadStored<T>(key: string, fallback: T): T {
 }
 
 export default function App() {
-  const [view, setView] = useState<ActiveView>('home');
+  const initialUrlProduct = useMemo(() => {
+    if (typeof window === 'undefined') return null;
+    return resolveProductFromPathname(PRODUCTS, window.location.pathname);
+  }, []);
+  const [view, setView] = useState<ActiveView>(initialUrlProduct ? 'product' : 'home');
   const [category, setCategory] = useState<CategoryId>('all');
   const [subCategory, setSubCategory] = useState<string>('all');
   const [brandFilter, setBrandFilter] = useState<string>('all');
@@ -136,7 +142,7 @@ export default function App() {
   const [latestPaymentNotification, setLatestPaymentNotification] =
     useState<OrderEmailNotification | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(initialUrlProduct);
   const [trackOrderSeed, setTrackOrderSeed] = useState<string>('');
   const [showPromoBar, setShowPromoBar] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
@@ -286,15 +292,89 @@ export default function App() {
     return () => clearTimeout(t);
   }, [toast]);
 
+  const defaultTitleRef = useRef<string>(
+    typeof document !== 'undefined' ? document.title : 'kcross india store'
+  );
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (view === 'product' && selectedProduct) {
+      document.title = `${selectedProduct.brand} ${selectedProduct.name} | kcross india store`;
+    } else {
+      document.title = defaultTitleRef.current;
+    }
+  }, [view, selectedProduct]);
+
+  const previousViewRef = useRef<ActiveView>('home');
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handlePopState = (event: PopStateEvent) => {
+      const matched = resolveProductFromPathname(PRODUCTS, window.location.pathname);
+      if (matched) {
+        setSelectedProduct(matched);
+        setView('product');
+        setIsMobileMenuOpen(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        setSelectedProduct(null);
+        const stateView = (event.state as { view?: ActiveView } | null)?.view;
+        setView((prev) =>
+          prev === 'product'
+            ? stateView && stateView !== 'product'
+              ? stateView
+              : previousViewRef.current
+            : prev
+        );
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const syncRootUrl = (targetView?: ActiveView) => {
+    if (typeof window === 'undefined') return;
+    if (window.location.pathname.startsWith('/products/')) {
+      window.history.pushState({ view: targetView ?? 'home' }, '', '/');
+    }
+  };
+
+  const handleOpenProduct = (product: Product) => {
+    if (view !== 'product') {
+      previousViewRef.current = view;
+    }
+    setSelectedProduct(product);
+    setView('product');
+    setIsMobileMenuOpen(false);
+    if (typeof window !== 'undefined') {
+      const nextPath = buildProductPath(product.slug);
+      if (window.location.pathname !== nextPath) {
+        window.history.replaceState({ view: previousViewRef.current }, '', window.location.href);
+        window.history.pushState(
+          { view: 'product', slug: product.slug, fromView: previousViewRef.current },
+          '',
+          nextPath
+        );
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const navigate = (nextView: ActiveView) => {
+    if (nextView !== 'product') {
+      syncRootUrl(nextView);
+      setSelectedProduct(null);
+    }
     setView(nextView);
     setIsMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const navigateCategory = (cat: CategoryId, deals = false) => {
+  const navigateCategory = (cat: CategoryId, deals = false, nextSubCategory = 'all') => {
+    syncRootUrl('catalog');
+    setSelectedProduct(null);
     setCategory(cat);
-    setSubCategory('all');
+    setSubCategory(nextSubCategory);
     setBrandFilter('all');
     setDealOnly(deals);
     setView('catalog');
@@ -303,6 +383,8 @@ export default function App() {
   };
 
   const handleSelectBrand = (brandName: string, preferredCategory?: CategoryId) => {
+    syncRootUrl('catalog');
+    setSelectedProduct(null);
     const nextCategory = resolveBrandAutoDepartment(PRODUCTS, brandName, preferredCategory);
     setCategory(nextCategory);
     setSubCategory('all');
@@ -1193,7 +1275,7 @@ export default function App() {
         {view === 'home' && (
           <HomeView
             wishlistIds={wishlistIds}
-            onSelectProduct={setSelectedProduct}
+            onSelectProduct={handleOpenProduct}
             onQuickAdd={(p) => addProductToBag(p, 0, 1)}
             onToggleWishlist={handleToggleWishlist}
             onNavigateCategory={navigateCategory}
@@ -1217,9 +1299,23 @@ export default function App() {
             onToggleDealOnly={setDealOnly}
             onChangeSort={setSortBy}
             onResetFilters={handleResetFilters}
-            onSelectProduct={setSelectedProduct}
+            onSelectProduct={handleOpenProduct}
             onQuickAdd={(p) => addProductToBag(p, 0, 1)}
             onToggleWishlist={handleToggleWishlist}
+          />
+        )}
+
+        {view === 'product' && selectedProduct && (
+          <ProductDetailPage
+            product={selectedProduct}
+            wishlistIds={wishlistIds}
+            onNavigateHome={() => navigate('home')}
+            onNavigateCategory={(cat, sub) => navigateCategory(cat, false, sub ?? 'all')}
+            onSelectBrand={handleSelectBrand}
+            onSelectProduct={handleOpenProduct}
+            onAddToBag={addProductToBag}
+            onToggleWishlist={handleToggleWishlist}
+            onOpenSupport={() => navigate('contact')}
           />
         )}
 
@@ -1242,7 +1338,7 @@ export default function App() {
               setAppliedCoupon(code);
               setIsBagOpen(true);
             }}
-            onSelectProduct={setSelectedProduct}
+            onSelectProduct={handleOpenProduct}
             onQuickAdd={(p) => addProductToBag(p, 0, 1)}
             onToggleWishlist={handleToggleWishlist}
           />
@@ -1253,7 +1349,7 @@ export default function App() {
         {view === 'wishlist' && (
           <WishlistView
             wishlistIds={wishlistIds}
-            onSelectProduct={setSelectedProduct}
+            onSelectProduct={handleOpenProduct}
             onQuickAdd={(p) => addProductToBag(p, 0, 1)}
             onToggleWishlist={handleToggleWishlist}
             onBrowseCatalog={() => navigateCategory('all', false)}
@@ -1466,14 +1562,7 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Modals & Drawers */}
-      <ProductDetailModal
-        product={selectedProduct}
-        isWishlisted={selectedProduct ? wishlistIds.includes(selectedProduct.id) : false}
-        onClose={() => setSelectedProduct(null)}
-        onAddToBag={addProductToBag}
-        onToggleWishlist={handleToggleWishlist}
-      />
+      {/* Drawers */}
 
       <BagDrawer
         isOpen={isBagOpen}
