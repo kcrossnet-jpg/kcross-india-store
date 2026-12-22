@@ -225,18 +225,6 @@ export interface RazorpayVerifyResponse {
   status: 'paid';
 }
 
-export interface GooglePayGatewayConfigResponse {
-  ok: boolean;
-  supportedMethod: 'https://tez.google.com/pay';
-  merchantVpa: string;
-  merchantName: string;
-  mcc: string;
-  gstIn?: string;
-  gstRatePercent: number;
-  currency: 'INR';
-  mode: 'live' | 'sandbox';
-}
-
 export interface OrderRecord {
   uid?: string;
   orderNumber: string;
@@ -247,8 +235,6 @@ export interface OrderRecord {
   paymentLabel?: string;
   razorpayOrderId?: string;
   razorpayPaymentId?: string;
-  gpayTransactionId?: string;
-  gpayInvoiceNo?: string;
   customerName: string;
   email: string;
   address: string;

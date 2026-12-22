@@ -539,8 +539,6 @@ export type OrderMetadataOverride = Partial<
     | 'paymentLabel'
     | 'razorpayOrderId'
     | 'razorpayPaymentId'
-    | 'gpayTransactionId'
-    | 'gpayInvoiceNo'
     | 'statusHistory'
     | 'emailNotifications'
   >
@@ -582,8 +580,6 @@ export function selectUserOnlyOrders(input: {
         ...(override.paymentLabel ? { paymentLabel: override.paymentLabel } : {}),
         ...(override.razorpayOrderId ? { razorpayOrderId: override.razorpayOrderId } : {}),
         ...(override.razorpayPaymentId ? { razorpayPaymentId: override.razorpayPaymentId } : {}),
-        ...(override.gpayTransactionId ? { gpayTransactionId: override.gpayTransactionId } : {}),
-        ...(override.gpayInvoiceNo ? { gpayInvoiceNo: override.gpayInvoiceNo } : {}),
         ...(override.statusHistory ? { statusHistory: override.statusHistory } : {}),
         ...(override.emailNotifications ? { emailNotifications: override.emailNotifications } : {}),
       };
