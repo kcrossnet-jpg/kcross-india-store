@@ -7,7 +7,6 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { getSupabaseServerConfig } from './src/lib/supabase/server.ts';
 import {
   extractGeminiPromptText,
   GEMINI_ACTIVE_TEXT_MODEL,
@@ -1378,46 +1377,6 @@ async function startServer() {
         ...(linkedEndpoint ? { linkedEndpoint, remoteSynced } : {}),
       },
     });
-  });
-
-  app.get('/api/supabase/health', async (_req: Request, res: Response) => {
-    const config = getSupabaseServerConfig();
-    if (!config) {
-      res.status(200).json({
-        ok: false,
-        configured: false,
-        reachable: false,
-        status: 'not_configured',
-      });
-      return;
-    }
-
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5000);
-    try {
-      const response = await fetch(`${config.url}/auth/v1/health`, {
-        method: 'GET',
-        headers: {
-          apikey: config.publishableKey,
-        },
-        signal: controller.signal,
-      });
-      res.status(200).json({
-        ok: response.ok,
-        configured: true,
-        reachable: response.ok,
-        status: response.ok ? 'connected' : 'unreachable',
-      });
-    } catch {
-      res.status(200).json({
-        ok: false,
-        configured: true,
-        reachable: false,
-        status: 'unreachable',
-      });
-    } finally {
-      clearTimeout(timer);
-    }
   });
 
   const httpServer = http.createServer(app);

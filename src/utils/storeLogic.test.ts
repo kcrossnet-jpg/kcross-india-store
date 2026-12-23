@@ -260,7 +260,7 @@ test('resolveFirebaseConfig rejects malformed or service-account env values and 
     storageBucket: 'kcross-india-store.firebasestorage.app',
     messagingSenderId: '521377562957',
     appId: '1:521377562957:web:5d6fabc3090d8697917704',
-    firestoreDatabaseId: 'ai-studio-kcrossindiastore-38a9aa78-ebf4-46d3-97b9-77d621ff37a0',
+    firestoreDatabaseId: 'ai-studio-testdb-00000000-0000-0000-0000-000000000000',
     measurementId: '',
   };
 
@@ -316,19 +316,19 @@ test('resolveFirebaseConfig rejects malformed or service-account env values and 
     storageBucket: 'protean-glyph-35v9p.firebasestorage.app',
     messagingSenderId: '383832931978',
     appId: '1:383832931978:web:ac91d40bb02261b69e7773',
-    firestoreDatabaseId: 'ai-studio-kcrossindiastore-38a9aa78-ebf4-46d3-97b9-77d621ff37a0',
+    firestoreDatabaseId: 'ai-studio-testdb-00000000-0000-0000-0000-000000000000',
   };
   const provisioned = resolveFirebaseConfig({}, provisionedFallback);
   assert.equal(
     provisioned.firestoreDatabaseId,
-    'ai-studio-kcrossindiastore-38a9aa78-ebf4-46d3-97b9-77d621ff37a0'
+    'ai-studio-testdb-00000000-0000-0000-0000-000000000000'
   );
 
   const provisionedWithCorruptedEnv = resolveFirebaseConfig(corruptedProcessEnv, provisionedFallback);
   assert.equal(provisionedWithCorruptedEnv.projectId, 'protean-glyph-35v9p');
   assert.equal(
     provisionedWithCorruptedEnv.firestoreDatabaseId,
-    'ai-studio-kcrossindiastore-38a9aa78-ebf4-46d3-97b9-77d621ff37a0'
+    'ai-studio-testdb-00000000-0000-0000-0000-000000000000'
   );
 
   const orphanedDbWithDefaultFallback = resolveFirebaseConfig(
@@ -3008,7 +3008,7 @@ test('resolveFirebaseConfig ignores placeholder/mismatched Secrets overrides and
     authDomain: 'protean-glyph-35v9p.firebaseapp.com',
     storageBucket: 'protean-glyph-35v9p.firebasestorage.app',
     messagingSenderId: '383832931978',
-    firestoreDatabaseId: 'ai-studio-kcrossindiastore-38a9aa78-ebf4-46d3-97b9-77d621ff37a0',
+    firestoreDatabaseId: 'ai-studio-testdb-00000000-0000-0000-0000-000000000000',
   });
 
   assert.equal(resolved.projectId, 'protean-glyph-35v9p');
@@ -3018,7 +3018,7 @@ test('resolveFirebaseConfig ignores placeholder/mismatched Secrets overrides and
   assert.equal(resolved.measurementId, '');
   assert.equal(
     resolved.firestoreDatabaseId,
-    'ai-studio-kcrossindiastore-38a9aa78-ebf4-46d3-97b9-77d621ff37a0'
+    'ai-studio-testdb-00000000-0000-0000-0000-000000000000'
   );
 });
 
@@ -4626,40 +4626,3 @@ test('every product across Fragrance, Hair, Skin, Makeup, Bath & Body, Mom & Bab
   const invalid = estimateDeliveryForPincode('00123');
   assert.equal(invalid.valid, false);
 });
-
-test('Supabase config helpers validate HTTPS URLs, reject secret keys, and resolve VITE_/NEXT_PUBLIC_ variables', async () => {
-  const {
-    isValidSupabasePublishableKey,
-    isValidSupabaseUrl,
-    resolveSupabasePublicConfig,
-  } = await import('./supabaseConfig');
-
-  assert.equal(isValidSupabaseUrl('https://sampleproject.supabase.co'), true);
-  assert.equal(isValidSupabaseUrl('http://sampleproject.supabase.co'), false);
-  assert.equal(isValidSupabaseUrl('https://localhost:54321'), false);
-  assert.equal(isValidSupabaseUrl('https://127.0.0.1'), false);
-  assert.equal(isValidSupabaseUrl('https://your-project.supabase.co'), false);
-
-  assert.equal(isValidSupabasePublishableKey('sb_publishable_fakeExampleKey12345'), true);
-  assert.equal(isValidSupabasePublishableKey('sb_secret_fakeSecretKey12345'), false);
-  assert.equal(isValidSupabasePublishableKey('short'), false);
-
-  assert.deepEqual(
-    resolveSupabasePublicConfig({
-      NEXT_PUBLIC_SUPABASE_URL: 'https://sampleproject.supabase.co/',
-      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_fakeExampleKey12345',
-    }),
-    {
-      url: 'https://sampleproject.supabase.co',
-      publishableKey: 'sb_publishable_fakeExampleKey12345',
-    }
-  );
-  assert.equal(
-    resolveSupabasePublicConfig({
-      VITE_SUPABASE_URL: 'https://sampleproject.supabase.co',
-      VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_secret_shouldBeRejected12345',
-    }),
-    null
-  );
-});
-
