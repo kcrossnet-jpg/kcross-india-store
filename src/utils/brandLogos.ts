@@ -1110,6 +1110,15 @@ export const BRAND_LOGO_REGISTRY: Record<string, BrandLogoMeta> = {
     logoUrl: "/assets/brand-logos/rasasi.svg",
     showcaseImageUrl: "https://cdn.shopify.com/s/files/1/0494/5353/1290/files/HawasForHimedp100ml.png?v=1769508032",
   },
+  toppik: {
+    id: "toppik",
+    primaryColor: "#14181F",
+    accentColor: "#1E4D8C",
+    surfaceColor: "#F4F7FB",
+    monogram: "TP",
+    logoUrl: "/assets/brand-logos/toppik.svg",
+    showcaseImageUrl: "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820012011-main.jpg",
+  },
 };
 
 export function getBrandLogoMeta(brandId: string): BrandLogoMeta {

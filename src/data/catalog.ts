@@ -1037,6 +1037,14 @@ export const BRANDS: BrandInfo[] = [
     specialty: 'Renowned Dubai perfumery house blending aquatic fresh accords, spicy orientals, amber, and long-lasting Middle Eastern compositions',
     highlight: 'Hawas, Hawas Ice, Shuhrah, Daarej & Royale Blue',
   },
+  {
+    id: 'toppik',
+    name: 'Toppik',
+    origin: 'California, USA',
+    tier: 'Salon Pro',
+    specialty: 'Keratin protein hair building fibers, root touch-up sprays, colored thickeners, and precision applicators for fuller-looking hair',
+    highlight: 'Hair Building Fibers, Fiber Hold Spray & Root Touch Up',
+  },
 ];
 
 const CORE_PRODUCTS: Product[] = [
@@ -93325,7 +93333,850 @@ export const RASASI_FRAGKART_IMPORT_PRODUCTS: Product[] = [
   }
 ];
 
-export const PRODUCTS: Product[] = [...CORE_PRODUCTS, ...ALAN_TRUMAN_PRODUCTS, ...LOREAL_PRO_PRODUCTS, ...WELLA_PRO_PRODUCTS, ...MOM_BABY_IMPORT_PRODUCTS, ...TIGI_BED_HEAD_PRODUCTS, ...CERAVE_IMPORT_PRODUCTS, ...SALLY_HANSEN_PRODUCTS, ...BIOTOP_PRODUCTS, ...JIMMY_CHOO_IMPORT_PRODUCTS, ...SUGAR_COSMETICS_PRODUCTS, ...LATTAFA_PRODUCTS, ...FRENCH_AVENUE_PRODUCTS, ...KERASTASE_PRODUCTS, ...WAHL_PRODUCTS, ...SCHWARZKOPF_PRO_IMPORT_PRODUCTS, ...PRADA_IMPORT_PRODUCTS, ...LA_ROCHE_POSAY_IMPORT_PRODUCTS, ...MOROCCANOIL_PRODUCTS, ...CANTU_IMPORT_PRODUCTS, ...THE_ORDINARY_IMPORT_PRODUCTS, ...NARS_PRODUCTS, ...TARTE_PRODUCTS, ...NATASHA_DENONA_PRODUCTS, ...FENTY_BEAUTY_PRODUCTS, ...TOO_FACED_PRODUCTS, ...COLORBAR_IMPORT_PRODUCTS, ...BIGEN_IMPORT_PRODUCTS, ...CETAPHIL_IMPORT_PRODUCTS, ...AVEENO_IMPORT_PRODUCTS, ...CETAPHIL_BABY_IMPORT_PRODUCTS, ...SUAVE_KIDS_IMPORT_PRODUCTS, ...CHICCO_IMPORT_PRODUCTS, ...MANCERA_IMPORT_PRODUCTS, ...MEMO_PARIS_IMPORT_PRODUCTS, ...MONTALE_PARIS_IMPORT_PRODUCTS, ...CASAMORATI_IMPORT_PRODUCTS, ...BVLGARI_IMPORT_PRODUCTS, ...NASOMATTO_IMPORT_PRODUCTS, ...PARFUMS_DE_MARLY_IMPORT_PRODUCTS, ...XERJOFF_IMPORT_PRODUCTS, ...ETAT_LIBRE_DORANGE_IMPORT_PRODUCTS, ...ORTO_PARISI_IMPORT_PRODUCTS, ...NISHANE_IMPORT_PRODUCTS, ...NARCISO_RODRIGUEZ_SEPHORA_IMPORT_PRODUCTS, ...MOSCHINO_SEPHORA_IMPORT_PRODUCTS, ...GUCCI_PARCOS_IMPORT_PRODUCTS, ...RASASI_FRAGKART_IMPORT_PRODUCTS];
+export const TOPPIK_IMPORT_PRODUCTS: Product[] = [
+  {
+    "id": "bf-3099",
+    "slug": "toppik-hair-spray-50-g",
+    "brand": "Toppik",
+    "name": "Hair Spray (50 g)",
+    "subtitle": "50 g · Fiber-Locking Finishing Spray",
+    "category": "hair",
+    "subCategory": "Styling",
+    "price": 2200,
+    "mrp": null,
+    "rating": 4.4,
+    "reviewCount": 86,
+    "inStock": true,
+    "tag": "Salon Pro",
+    "visualForm": "mist",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001941795-1_optimised.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001941795-1_optimised.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001941795-2_optimised.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001941795-3_optimised.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001941795-4_optimised.jpg"
+    ],
+    "surfaceTone": "#F4F7FB",
+    "accentTone": "#1E4D8C",
+    "description": "Lightweight finishing hair spray formulated to complement Toppik Hair Building Fibers, helping lock fibers in place with a natural, brushable finish for everyday hair and scalp care.",
+    "howToUse": "After applying Toppik Hair Building Fibers, hold the bottle 6 to 8 inches away and mist lightly to lock fibers in place with natural shine.",
+    "keyIngredients": [
+      "Flexible Holding Polymers",
+      "Pro-Vitamin B5",
+      "Lightweight Shine Mist"
+    ],
+    "variants": [
+      {
+        "label": "50 g",
+        "price": 2200,
+        "mrp": null
+      }
+    ]
+  },
+  {
+    "id": "bf-3100",
+    "slug": "toppik-fiber-hold-spray-118-ml",
+    "brand": "Toppik",
+    "name": "Fiber Hold Spray (118 ml)",
+    "subtitle": "118 ml · Fiber-Locking Finishing Spray",
+    "category": "hair",
+    "subCategory": "Styling",
+    "price": 2015,
+    "mrp": 2240,
+    "rating": 4.7,
+    "reviewCount": 133,
+    "inStock": true,
+    "tag": "Weekly Deal",
+    "visualForm": "mist",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/6/6/667820112001-1.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/6/6/667820112001-1.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/6/6/667820112001-10.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/6/6/667820112001-9.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/6/6/667820112001-3.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/6/6/667820112001-2.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/6/6/667820112001-8.jpg"
+    ],
+    "surfaceTone": "#F4F7FB",
+    "accentTone": "#1E4D8C",
+    "description": "Fine-mist finishing spray specifically engineered to strengthen the bond between Toppik Hair Building Fibers and natural hair strands for longer-lasting, wind- and moisture-resistant hold with natural shine.",
+    "howToUse": "After applying Toppik Hair Building Fibers, hold the bottle 6 to 8 inches away and mist lightly to lock fibers in place with natural shine.",
+    "keyIngredients": [
+      "Flexible Holding Polymers",
+      "Pro-Vitamin B5",
+      "Lightweight Shine Mist"
+    ],
+    "variants": [
+      {
+        "label": "118 ml",
+        "price": 2015,
+        "mrp": 2240
+      }
+    ]
+  },
+  {
+    "id": "bf-3101",
+    "slug": "toppik-hair-building-fibers-black-27-5-g",
+    "brand": "Toppik",
+    "name": "Hair Building Fibers Black (27.5 g)",
+    "subtitle": "27.5 g · Black · Keratin Hair Building Fibers",
+    "category": "hair",
+    "subCategory": "Styling",
+    "price": 3910,
+    "mrp": 4000,
+    "rating": 4.5,
+    "reviewCount": 180,
+    "inStock": true,
+    "tag": "Bestseller",
+    "visualForm": "shampoo",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820012011-main.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820012011-main.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820012011-2.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820012011-3.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820012011-4.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820012011-5.jpg"
+    ],
+    "surfaceTone": "#F4F7FB",
+    "accentTone": "#1E4D8C",
+    "description": "Toppik Hair Building Fibers, made of colored keratin protein, blend undetectably with existing hair strands to instantly create the appearance of naturally thick, full hair. What it does: Instantly fills in thinning areas, Conceals hair loss Makes fine hair look completely thick and full Great as a root touch-up between colorings",
+    "howToUse": "Dry and style hair as usual. Shake or spray Hair Building Fibers onto thinning areas until the scalp is no longer visible, then gently pat hair to disperse.",
+    "keyIngredients": [
+      "Colored Keratin Protein",
+      "Wind & Rain Resistant",
+      "Natural Static Adhesion"
+    ],
+    "variants": [
+      {
+        "label": "27.5 g · Black",
+        "price": 3910,
+        "mrp": 4000,
+        "swatchHex": "#1B1B1D"
+      }
+    ]
+  },
+  {
+    "id": "bf-3102",
+    "slug": "toppik-hair-building-fibers-black-12-g",
+    "brand": "Toppik",
+    "name": "Hair Building Fibers Black (12 g)",
+    "subtitle": "12 g · Black · Keratin Hair Building Fibers",
+    "category": "hair",
+    "subCategory": "Styling",
+    "price": 2365,
+    "mrp": null,
+    "rating": 4.8,
+    "reviewCount": 227,
+    "inStock": true,
+    "visualForm": "shampoo",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820011014-main.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820011014-main.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820011014-2.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820011014-4.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820011014-6.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820011014-3.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820011014-5.jpg"
+    ],
+    "surfaceTone": "#F4F7FB",
+    "accentTone": "#1E4D8C",
+    "description": "Toppik Hair Building Fibers, made of colored keratin protein, blend undetectably with existing hair strands to instantly create the appearance of naturally thick, full hair. What it does: Instantly fills in thinning areas, Conceals hair loss Makes fine hair look completely thick and full Great as a root touch-up between colorings",
+    "howToUse": "Dry and style hair as usual. Shake or spray Hair Building Fibers onto thinning areas until the scalp is no longer visible, then gently pat hair to disperse.",
+    "keyIngredients": [
+      "Colored Keratin Protein",
+      "Wind & Rain Resistant",
+      "Natural Static Adhesion"
+    ],
+    "variants": [
+      {
+        "label": "12 g · Black",
+        "price": 2365,
+        "mrp": null,
+        "swatchHex": "#1B1B1D"
+      }
+    ]
+  },
+  {
+    "id": "bf-3103",
+    "slug": "toppik-spray-applicator",
+    "brand": "Toppik",
+    "name": "Spray Applicator",
+    "subtitle": "Precision Nozzle for 12 g & 27.5 g Bottles",
+    "category": "hair",
+    "subCategory": "Styling",
+    "price": 1760,
+    "mrp": null,
+    "rating": 4.6,
+    "reviewCount": 274,
+    "inStock": true,
+    "tag": "Salon Pro",
+    "visualForm": "mist",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820200036-main.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820200036-main.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820200036-2.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820200036-3.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820200036-4.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820200036-5.jpg"
+    ],
+    "surfaceTone": "#F4F7FB",
+    "accentTone": "#1E4D8C",
+    "description": "Patented precision spray nozzle attachment designed for 12 g and 27.5 g Toppik Hair Building Fibers bottles, allowing targeted, even dispensing along part lines, crowns, and thinning areas.",
+    "howToUse": "Twist off the cap and sifter from your 12 g or 27.5 g Toppik Hair Building Fibers bottle, attach the Spray Applicator firmly, and press to disperse fibers precisely.",
+    "keyIngredients": [
+      "Precision Spray Nozzle",
+      "Universal 12 g & 27.5 g Fit",
+      "Targeted Dispensing"
+    ],
+    "variants": [
+      {
+        "label": "Standard",
+        "price": 1760,
+        "mrp": null
+      }
+    ]
+  },
+  {
+    "id": "bf-3104",
+    "slug": "toppik-root-touch-up-spray-black-79-g",
+    "brand": "Toppik",
+    "name": "Root Touch Up Spray Black (79 g)",
+    "subtitle": "79 g · Black · Instant Gray & Root Coverage",
+    "category": "hair",
+    "subCategory": "Colour & Beard",
+    "price": 1655,
+    "mrp": null,
+    "rating": 4.4,
+    "reviewCount": 321,
+    "inStock": true,
+    "tag": "Salon Pro",
+    "visualForm": "mist",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820200623-main.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820200623-main.jpg"
+    ],
+    "surfaceTone": "#F4F7FB",
+    "accentTone": "#1E4D8C",
+    "description": "The Toppik Root Touch Up Spray Instantly Covers Roots And Greys Between Colourings. Perfect For Any Hair Type Or Texture. 5 Perfect-Match Shades",
+    "howToUse": "Shake well before use. Hold the can 4 to 6 inches from dry hair and spray lightly onto roots and visible grays. Allow to dry for a few moments before styling.",
+    "keyIngredients": [
+      "Color-Matched Pigments",
+      "Quick-Dry Botanical Mist",
+      "Shampoo-Out Coverage"
+    ],
+    "variants": [
+      {
+        "label": "79 g · Black",
+        "price": 1655,
+        "mrp": null,
+        "swatchHex": "#1B1B1D"
+      }
+    ]
+  },
+  {
+    "id": "bf-3105",
+    "slug": "toppik-hair-building-fibers-medium-brown-27-5-g",
+    "brand": "Toppik",
+    "name": "Hair Building Fibers Medium Brown (27.5 g)",
+    "subtitle": "27.5 g · Medium Brown · Keratin Hair Building Fibers",
+    "category": "hair",
+    "subCategory": "Styling",
+    "price": 4000,
+    "mrp": null,
+    "rating": 4.7,
+    "reviewCount": 368,
+    "inStock": true,
+    "tag": "Bestseller",
+    "visualForm": "shampoo",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001003322-1_optimised_1.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001003322-1_optimised_1.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001003322-2_optimised_1.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001003322-3_optimised_1.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001003322-4_optimised_1.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001003322-5_optimised_1.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001003322-6_optimised_1.jpg"
+    ],
+    "surfaceTone": "#F4F7FB",
+    "accentTone": "#1E4D8C",
+    "description": "Toppik Hair Building Fibers in Medium Brown (27.5 g), made of colored keratin protein, blend undetectably with existing hair strands to instantly create the appearance of naturally thick, full hair. Ideal for men and women with thinning hair, these fibers offer weather resistance and long-lasting hold.",
+    "howToUse": "Dry and style hair as usual. Shake or spray Hair Building Fibers onto thinning areas until the scalp is no longer visible, then gently pat hair to disperse.",
+    "keyIngredients": [
+      "Colored Keratin Protein",
+      "Wind & Rain Resistant",
+      "Natural Static Adhesion"
+    ],
+    "variants": [
+      {
+        "label": "27.5 g · Medium Brown",
+        "price": 4000,
+        "mrp": null,
+        "swatchHex": "#5C3D28"
+      }
+    ]
+  },
+  {
+    "id": "bf-3106",
+    "slug": "toppik-hair-building-fibers-dark-brown-27-5-g",
+    "brand": "Toppik",
+    "name": "Hair Building Fibers Dark Brown (27.5 g)",
+    "subtitle": "27.5 g · Dark Brown · Keratin Hair Building Fibers",
+    "category": "hair",
+    "subCategory": "Styling",
+    "price": 3910,
+    "mrp": 4000,
+    "rating": 4.5,
+    "reviewCount": 125,
+    "inStock": true,
+    "tag": "Bestseller",
+    "visualForm": "shampoo",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820012028-main.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820012028-main.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820012028-2.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820012028-3.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820012028-4.jpg"
+    ],
+    "surfaceTone": "#F4F7FB",
+    "accentTone": "#1E4D8C",
+    "description": "Toppik Hair Building Fibers, made of colored keratin protein, blend undetectably with existing hair strands to instantly create the appearance of naturally thick, full hair. What it does: Instantly fills in thinning areas, Conceals hair loss Makes fine hair look completely thick and full Great as a root touch-up between colorings",
+    "howToUse": "Dry and style hair as usual. Shake or spray Hair Building Fibers onto thinning areas until the scalp is no longer visible, then gently pat hair to disperse.",
+    "keyIngredients": [
+      "Colored Keratin Protein",
+      "Wind & Rain Resistant",
+      "Natural Static Adhesion"
+    ],
+    "variants": [
+      {
+        "label": "27.5 g · Dark Brown",
+        "price": 3910,
+        "mrp": 4000,
+        "swatchHex": "#3A261A"
+      }
+    ]
+  },
+  {
+    "id": "bf-3107",
+    "slug": "toppik-light-brown-root-touch-up-spray-98-ml",
+    "brand": "Toppik",
+    "name": "Light Brown Root Touch Up Spray (98 ml)",
+    "subtitle": "98 ml · Light Brown · Instant Gray & Root Coverage",
+    "category": "hair",
+    "subCategory": "Colour & Beard",
+    "price": 1485,
+    "mrp": null,
+    "rating": 4.8,
+    "reviewCount": 172,
+    "inStock": true,
+    "tag": "Salon Pro",
+    "visualForm": "mist",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/6/6/667820200647-1.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/6/6/667820200647-1.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/6/6/667820200647-3.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/6/6/667820200647-5.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/6/6/667820200647-4.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/6/6/667820200647-2.jpg"
+    ],
+    "surfaceTone": "#F4F7FB",
+    "accentTone": "#1E4D8C",
+    "description": "Toppik Root Touch Up Spray in Light Brown (98 ml) delivers a natural-looking finish that lasts all day, blending seamlessly with light brown hair tones to cover gray roots and regrowth while adding lightweight volume to thinning areas.",
+    "howToUse": "Shake well before use. Hold the can 4 to 6 inches from dry hair and spray lightly onto roots and visible grays. Allow to dry for a few moments before styling.",
+    "keyIngredients": [
+      "Color-Matched Pigments",
+      "Quick-Dry Botanical Mist",
+      "Shampoo-Out Coverage"
+    ],
+    "variants": [
+      {
+        "label": "98 ml · Light Brown",
+        "price": 1485,
+        "mrp": null,
+        "swatchHex": "#8B6342"
+      }
+    ]
+  },
+  {
+    "id": "bf-3108",
+    "slug": "toppik-colored-hair-thickener-black-hair-spray-180-ml",
+    "brand": "Toppik",
+    "name": "Colored Hair Thickener Black Hair Spray (180 ml)",
+    "subtitle": "180 ml · Black · Colored Hair Thickening Spray",
+    "category": "hair",
+    "subCategory": "Colour & Beard",
+    "price": 2634,
+    "mrp": 2635,
+    "rating": 4.6,
+    "reviewCount": 219,
+    "inStock": true,
+    "tag": "Salon Pro",
+    "visualForm": "mist",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820023130-main.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820023130-main.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820023130-2.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820023130-3.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820023130-4.jpg"
+    ],
+    "surfaceTone": "#F4F7FB",
+    "accentTone": "#1E4D8C",
+    "description": "An innovative color spray solution designed to disguise areas of thin or thinning hair, roots between color appointments and even scalp show-through. This lightweight formula is gentle on the scalp and available in 5 shades.",
+    "howToUse": "Shake well. Hold 4 to 6 inches from dry hair and spray evenly over thinning areas, scalp show-through, or roots. Let dry completely before touching.",
+    "keyIngredients": [
+      "Texturizing Color Pigments",
+      "Lightweight Scalp-Safe Mist",
+      "Humidity-Resistant Finish"
+    ],
+    "variants": [
+      {
+        "label": "180 ml · Black",
+        "price": 2634,
+        "mrp": 2635,
+        "swatchHex": "#1B1B1D"
+      }
+    ]
+  },
+  {
+    "id": "bf-3109",
+    "slug": "toppik-hair-building-fibers-medium-brown-12-g",
+    "brand": "Toppik",
+    "name": "Hair Building Fibers Medium Brown (12 g)",
+    "subtitle": "12 g · Medium Brown · Keratin Hair Building Fibers",
+    "category": "hair",
+    "subCategory": "Styling",
+    "price": 2258,
+    "mrp": 2900,
+    "rating": 4.4,
+    "reviewCount": 266,
+    "inStock": true,
+    "tag": "Weekly Deal",
+    "visualForm": "shampoo",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/6/6/667820011038-1.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/6/6/667820011038-1.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/6/6/667820011038-2.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/6/6/667820011038-7.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/6/6/667820011038-5.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/6/6/667820011038-8.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/6/6/667820011038-6.jpg"
+    ],
+    "surfaceTone": "#F4F7FB",
+    "accentTone": "#1E4D8C",
+    "description": "Toppik Hair Building Fibers in Medium Brown (12 g) instantly fill in thinning areas, making fine hair appear thick and full. This compact 12 g size blends seamlessly with existing hair for a natural finish and quick root touch-ups on the go.",
+    "howToUse": "Dry and style hair as usual. Shake or spray Hair Building Fibers onto thinning areas until the scalp is no longer visible, then gently pat hair to disperse.",
+    "keyIngredients": [
+      "Colored Keratin Protein",
+      "Wind & Rain Resistant",
+      "Natural Static Adhesion"
+    ],
+    "variants": [
+      {
+        "label": "12 g · Medium Brown",
+        "price": 2258,
+        "mrp": 2900,
+        "swatchHex": "#5C3D28"
+      }
+    ]
+  },
+  {
+    "id": "bf-3110",
+    "slug": "toppik-colored-hair-thickener-dark-brown-180-ml",
+    "brand": "Toppik",
+    "name": "Colored Hair Thickener Dark Brown (180 ml)",
+    "subtitle": "180 ml · Dark Brown · Colored Hair Thickening Spray",
+    "category": "hair",
+    "subCategory": "Colour & Beard",
+    "price": 2634,
+    "mrp": 2635,
+    "rating": 4.7,
+    "reviewCount": 313,
+    "inStock": true,
+    "tag": "Salon Pro",
+    "visualForm": "mist",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820023147-main.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820023147-main.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820023147-2.jpg"
+    ],
+    "surfaceTone": "#F4F7FB",
+    "accentTone": "#1E4D8C",
+    "description": "Toppik Colored Hair Thickener in Dark Brown (180 ml) is a lightweight, long-lasting colored texturizing spray designed to disguise wider areas of thinning hair, scalp show-through, and root regrowth between salon color appointments.",
+    "howToUse": "Shake well. Hold 4 to 6 inches from dry hair and spray evenly over thinning areas, scalp show-through, or roots. Let dry completely before touching.",
+    "keyIngredients": [
+      "Texturizing Color Pigments",
+      "Lightweight Scalp-Safe Mist",
+      "Humidity-Resistant Finish"
+    ],
+    "variants": [
+      {
+        "label": "180 ml · Dark Brown",
+        "price": 2634,
+        "mrp": 2635,
+        "swatchHex": "#3A261A"
+      }
+    ]
+  },
+  {
+    "id": "bf-3111",
+    "slug": "toppik-root-touch-up-spray-black-40-g",
+    "brand": "Toppik",
+    "name": "Root Touch Up Spray Black (40 g)",
+    "subtitle": "40 g · Black · Instant Gray & Root Coverage",
+    "category": "hair",
+    "subCategory": "Colour & Beard",
+    "price": 1030,
+    "mrp": null,
+    "rating": 4.5,
+    "reviewCount": 360,
+    "inStock": true,
+    "tag": "Salon Pro",
+    "visualForm": "mist",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820025011-main.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820025011-main.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820025011-4.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820025011-3.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820025011-2.jpg"
+    ],
+    "surfaceTone": "#F4F7FB",
+    "accentTone": "#1E4D8C",
+    "description": "The Toppik Root Touch Up Spray Instantly Covers Roots And Greys Between Colourings. Perfect For Any Hair Type Or Texture. 5 Perfect-Match Shades",
+    "howToUse": "Shake well before use. Hold the can 4 to 6 inches from dry hair and spray lightly onto roots and visible grays. Allow to dry for a few moments before styling.",
+    "keyIngredients": [
+      "Color-Matched Pigments",
+      "Quick-Dry Botanical Mist",
+      "Shampoo-Out Coverage"
+    ],
+    "variants": [
+      {
+        "label": "40 g · Black",
+        "price": 1030,
+        "mrp": null,
+        "swatchHex": "#1B1B1D"
+      }
+    ]
+  },
+  {
+    "id": "bf-3112",
+    "slug": "toppik-root-touch-up-spray-dark-brown-40-g",
+    "brand": "Toppik",
+    "name": "Root Touch Up Spray Dark Brown (40 g)",
+    "subtitle": "40 g · Dark Brown · Instant Gray & Root Coverage",
+    "category": "hair",
+    "subCategory": "Colour & Beard",
+    "price": 895,
+    "mrp": null,
+    "rating": 4.8,
+    "reviewCount": 117,
+    "inStock": true,
+    "tag": "Salon Pro",
+    "visualForm": "mist",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820025028-main.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820025028-main.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820025028-3.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820025028-2.jpg"
+    ],
+    "surfaceTone": "#F4F7FB",
+    "accentTone": "#1E4D8C",
+    "description": "Toppik Root Touch Up Spray in Dark Brown (40 g) quickly covers gray roots and regrowth between salon visits, delivering natural, pigment-matched color that blends seamlessly and lasts until your next shampoo.",
+    "howToUse": "Shake well before use. Hold the can 4 to 6 inches from dry hair and spray lightly onto roots and visible grays. Allow to dry for a few moments before styling.",
+    "keyIngredients": [
+      "Color-Matched Pigments",
+      "Quick-Dry Botanical Mist",
+      "Shampoo-Out Coverage"
+    ],
+    "variants": [
+      {
+        "label": "40 g · Dark Brown",
+        "price": 895,
+        "mrp": null,
+        "swatchHex": "#3A261A"
+      }
+    ]
+  },
+  {
+    "id": "bf-3113",
+    "slug": "toppik-hair-building-fibers-black-55-g",
+    "brand": "Toppik",
+    "name": "Hair Building Fibers Black (55 g)",
+    "subtitle": "55 g · Black · Keratin Hair Building Fibers",
+    "category": "hair",
+    "subCategory": "Styling",
+    "price": 5400,
+    "mrp": 6000,
+    "rating": 4.6,
+    "reviewCount": 164,
+    "inStock": true,
+    "tag": "Bestseller",
+    "visualForm": "shampoo",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820013018-main.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820013018-main.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820013018-2.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820013018-3.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820013018-4.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820013018-5.jpg"
+    ],
+    "surfaceTone": "#F4F7FB",
+    "accentTone": "#1E4D8C",
+    "description": "Toppik Hair Building Fibers, made of colored keratin protein, blend undetectably with existing hair strands to instantly create the appearance of naturally thick, full hair. What it does: Instantly fills in thinning areas, Conceals hair loss Makes fine hair look completely thick and full Great as a root touch-up between colorings",
+    "howToUse": "Dry and style hair as usual. Shake or spray Hair Building Fibers onto thinning areas until the scalp is no longer visible, then gently pat hair to disperse.",
+    "keyIngredients": [
+      "Colored Keratin Protein",
+      "Wind & Rain Resistant",
+      "Natural Static Adhesion"
+    ],
+    "variants": [
+      {
+        "label": "55 g · Black",
+        "price": 5400,
+        "mrp": 6000,
+        "swatchHex": "#1B1B1D"
+      }
+    ]
+  },
+  {
+    "id": "bf-3114",
+    "slug": "toppik-hair-building-fibers-dark-brown-12-g",
+    "brand": "Toppik",
+    "name": "Hair Building Fibers Dark Brown (12 g)",
+    "subtitle": "12 g · Dark Brown · Keratin Hair Building Fibers",
+    "category": "hair",
+    "subCategory": "Styling",
+    "price": 2365,
+    "mrp": null,
+    "rating": 4.4,
+    "reviewCount": 211,
+    "inStock": true,
+    "visualForm": "shampoo",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820011021-main.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820011021-main.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820011021-2.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820011021-3.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820011021-4.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820011021-5.jpg"
+    ],
+    "surfaceTone": "#F4F7FB",
+    "accentTone": "#1E4D8C",
+    "description": "Toppik Hair Building Fibers, made of colored keratin protein, blend undetectably with existing hair strands to instantly create the appearance of naturally thick, full hair. What it does: Instantly fills in thinning areas, Conceals hair loss Makes fine hair look completely thick and full Great as a root touch-up between colorings",
+    "howToUse": "Dry and style hair as usual. Shake or spray Hair Building Fibers onto thinning areas until the scalp is no longer visible, then gently pat hair to disperse.",
+    "keyIngredients": [
+      "Colored Keratin Protein",
+      "Wind & Rain Resistant",
+      "Natural Static Adhesion"
+    ],
+    "variants": [
+      {
+        "label": "12 g · Dark Brown",
+        "price": 2365,
+        "mrp": null,
+        "swatchHex": "#3A261A"
+      }
+    ]
+  },
+  {
+    "id": "bf-3115",
+    "slug": "toppik-hair-building-fibers-dark-brown-55-g",
+    "brand": "Toppik",
+    "name": "Hair Building Fibers Dark Brown (55 g)",
+    "subtitle": "55 g · Dark Brown · Keratin Hair Building Fibers",
+    "category": "hair",
+    "subCategory": "Styling",
+    "price": 5400,
+    "mrp": 6000,
+    "rating": 4.7,
+    "reviewCount": 258,
+    "inStock": true,
+    "tag": "Bestseller",
+    "visualForm": "shampoo",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820013025-main.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820013025-main.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820013025-2.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820013025-3.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820013025-4.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820013025-5.jpg"
+    ],
+    "surfaceTone": "#F4F7FB",
+    "accentTone": "#1E4D8C",
+    "description": "Toppik Hair Building Fibers, made of colored keratin protein, blend undetectably with existing hair strands to instantly create the appearance of naturally thick, full hair. What it does: Instantly fills in thinning areas, Conceals hair loss Makes fine hair look completely thick and full Great as a root touch-up between colorings",
+    "howToUse": "Dry and style hair as usual. Shake or spray Hair Building Fibers onto thinning areas until the scalp is no longer visible, then gently pat hair to disperse.",
+    "keyIngredients": [
+      "Colored Keratin Protein",
+      "Wind & Rain Resistant",
+      "Natural Static Adhesion"
+    ],
+    "variants": [
+      {
+        "label": "55 g · Dark Brown",
+        "price": 5400,
+        "mrp": 6000,
+        "swatchHex": "#3A261A"
+      }
+    ]
+  },
+  {
+    "id": "bf-3116",
+    "slug": "toppik-root-touch-up-spray-light-brown-40-g",
+    "brand": "Toppik",
+    "name": "Root Touch Up Spray Light Brown (40 g)",
+    "subtitle": "40 g · Light Brown · Instant Gray & Root Coverage",
+    "category": "hair",
+    "subCategory": "Colour & Beard",
+    "price": 985,
+    "mrp": null,
+    "rating": 4.5,
+    "reviewCount": 305,
+    "inStock": true,
+    "tag": "Salon Pro",
+    "visualForm": "mist",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820025042-main.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820025042-main.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820025042-2.jpg"
+    ],
+    "surfaceTone": "#F4F7FB",
+    "accentTone": "#1E4D8C",
+    "description": "The Toppik Root Touch Up Spray Instantly Covers Roots And Greys Between Colourings. Perfect For Any Hair Type Or Texture. 5 Perfect-Match Shades",
+    "howToUse": "Shake well before use. Hold the can 4 to 6 inches from dry hair and spray lightly onto roots and visible grays. Allow to dry for a few moments before styling.",
+    "keyIngredients": [
+      "Color-Matched Pigments",
+      "Quick-Dry Botanical Mist",
+      "Shampoo-Out Coverage"
+    ],
+    "variants": [
+      {
+        "label": "40 g · Light Brown",
+        "price": 985,
+        "mrp": null,
+        "swatchHex": "#8B6342"
+      }
+    ]
+  },
+  {
+    "id": "bf-3117",
+    "slug": "toppik-root-touch-up-spray-medium-brown-50-g",
+    "brand": "Toppik",
+    "name": "Root Touch Up Spray Medium Brown (50 g)",
+    "subtitle": "50 g · Medium Brown · Instant Gray & Root Coverage",
+    "category": "hair",
+    "subCategory": "Colour & Beard",
+    "price": 895,
+    "mrp": null,
+    "rating": 4.8,
+    "reviewCount": 352,
+    "inStock": true,
+    "tag": "Salon Pro",
+    "visualForm": "mist",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820025035-main.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820025035-main.jpg"
+    ],
+    "surfaceTone": "#F4F7FB",
+    "accentTone": "#1E4D8C",
+    "description": "The Toppik Root Touch Up Spray Instantly Covers Roots And Greys Between Colourings. Perfect For Any Hair Type Or Texture. 5 Perfect-Match Shades",
+    "howToUse": "Shake well before use. Hold the can 4 to 6 inches from dry hair and spray lightly onto roots and visible grays. Allow to dry for a few moments before styling.",
+    "keyIngredients": [
+      "Color-Matched Pigments",
+      "Quick-Dry Botanical Mist",
+      "Shampoo-Out Coverage"
+    ],
+    "variants": [
+      {
+        "label": "50 g · Medium Brown",
+        "price": 895,
+        "mrp": null,
+        "swatchHex": "#5C3D28"
+      }
+    ]
+  },
+  {
+    "id": "bf-3118",
+    "slug": "toppik-root-touch-up-spray-dark-brown-79-g",
+    "brand": "Toppik",
+    "name": "Root Touch Up Spray Dark Brown (79 g)",
+    "subtitle": "79 g · Dark Brown · Instant Gray & Root Coverage",
+    "category": "hair",
+    "subCategory": "Colour & Beard",
+    "price": 1350,
+    "mrp": null,
+    "rating": 4.6,
+    "reviewCount": 109,
+    "inStock": true,
+    "tag": "Salon Pro",
+    "visualForm": "mist",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820200630-main.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820200630-main.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820200630-2.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820200630-3.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820200630-4.jpg"
+    ],
+    "surfaceTone": "#F4F7FB",
+    "accentTone": "#1E4D8C",
+    "description": "The Toppik Root Touch Up Spray Instantly Covers Roots And Greys Between Colourings. Perfect For Any Hair Type Or Texture. 5 Perfect-Match Shades",
+    "howToUse": "Shake well before use. Hold the can 4 to 6 inches from dry hair and spray lightly onto roots and visible grays. Allow to dry for a few moments before styling.",
+    "keyIngredients": [
+      "Color-Matched Pigments",
+      "Quick-Dry Botanical Mist",
+      "Shampoo-Out Coverage"
+    ],
+    "variants": [
+      {
+        "label": "79 g · Dark Brown",
+        "price": 1350,
+        "mrp": null,
+        "swatchHex": "#3A261A"
+      }
+    ]
+  },
+  {
+    "id": "bf-3119",
+    "slug": "toppik-hair-building-fibers-medium-brown-55-g",
+    "brand": "Toppik",
+    "name": "Hair Building Fibers Medium Brown (55 g)",
+    "subtitle": "55 g · Medium Brown · Keratin Hair Building Fibers",
+    "category": "hair",
+    "subCategory": "Styling",
+    "price": 4990,
+    "mrp": 6000,
+    "rating": 4.4,
+    "reviewCount": 156,
+    "inStock": true,
+    "tag": "Bestseller",
+    "visualForm": "shampoo",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001004563-1_optimised.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001004563-1_optimised.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001004563-2_optimised.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001004563-3_optimised.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001004563-4_optimised.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001004563-5_optimised.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001004563-6_optimised.jpg"
+    ],
+    "surfaceTone": "#F4F7FB",
+    "accentTone": "#1E4D8C",
+    "description": "Toppik Hair Building Fibers in Medium Brown (55 g), made of colored natural keratin protein, blend undetectably with existing hair strands to instantly fill in fine or thinning areas for thicker, fuller-looking hair that resists wind, rain, and perspiration.",
+    "howToUse": "Dry and style hair as usual. Shake or spray Hair Building Fibers onto thinning areas until the scalp is no longer visible, then gently pat hair to disperse.",
+    "keyIngredients": [
+      "Colored Keratin Protein",
+      "Wind & Rain Resistant",
+      "Natural Static Adhesion"
+    ],
+    "variants": [
+      {
+        "label": "55 g · Medium Brown",
+        "price": 4990,
+        "mrp": 6000,
+        "swatchHex": "#5C3D28"
+      }
+    ]
+  }
+];
+
+export const PRODUCTS: Product[] = [...CORE_PRODUCTS, ...ALAN_TRUMAN_PRODUCTS, ...LOREAL_PRO_PRODUCTS, ...WELLA_PRO_PRODUCTS, ...MOM_BABY_IMPORT_PRODUCTS, ...TIGI_BED_HEAD_PRODUCTS, ...CERAVE_IMPORT_PRODUCTS, ...SALLY_HANSEN_PRODUCTS, ...BIOTOP_PRODUCTS, ...JIMMY_CHOO_IMPORT_PRODUCTS, ...SUGAR_COSMETICS_PRODUCTS, ...LATTAFA_PRODUCTS, ...FRENCH_AVENUE_PRODUCTS, ...KERASTASE_PRODUCTS, ...WAHL_PRODUCTS, ...SCHWARZKOPF_PRO_IMPORT_PRODUCTS, ...PRADA_IMPORT_PRODUCTS, ...LA_ROCHE_POSAY_IMPORT_PRODUCTS, ...MOROCCANOIL_PRODUCTS, ...CANTU_IMPORT_PRODUCTS, ...THE_ORDINARY_IMPORT_PRODUCTS, ...NARS_PRODUCTS, ...TARTE_PRODUCTS, ...NATASHA_DENONA_PRODUCTS, ...FENTY_BEAUTY_PRODUCTS, ...TOO_FACED_PRODUCTS, ...COLORBAR_IMPORT_PRODUCTS, ...BIGEN_IMPORT_PRODUCTS, ...CETAPHIL_IMPORT_PRODUCTS, ...AVEENO_IMPORT_PRODUCTS, ...CETAPHIL_BABY_IMPORT_PRODUCTS, ...SUAVE_KIDS_IMPORT_PRODUCTS, ...CHICCO_IMPORT_PRODUCTS, ...MANCERA_IMPORT_PRODUCTS, ...MEMO_PARIS_IMPORT_PRODUCTS, ...MONTALE_PARIS_IMPORT_PRODUCTS, ...CASAMORATI_IMPORT_PRODUCTS, ...BVLGARI_IMPORT_PRODUCTS, ...NASOMATTO_IMPORT_PRODUCTS, ...PARFUMS_DE_MARLY_IMPORT_PRODUCTS, ...XERJOFF_IMPORT_PRODUCTS, ...ETAT_LIBRE_DORANGE_IMPORT_PRODUCTS, ...ORTO_PARISI_IMPORT_PRODUCTS, ...NISHANE_IMPORT_PRODUCTS, ...NARCISO_RODRIGUEZ_SEPHORA_IMPORT_PRODUCTS, ...MOSCHINO_SEPHORA_IMPORT_PRODUCTS, ...GUCCI_PARCOS_IMPORT_PRODUCTS, ...RASASI_FRAGKART_IMPORT_PRODUCTS, ...TOPPIK_IMPORT_PRODUCTS];
 export const STORES: StoreLocation[] = [
   {
     id: 'store-bandra',

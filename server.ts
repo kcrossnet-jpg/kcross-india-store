@@ -8,6 +8,12 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import {
+  buildResendSuppressionUrl,
+  normalizeSuppressionEmail,
+  normalizeSuppressionIdentifier,
+  sanitizeResendErrorStatus,
+} from './src/utils/resendSuppressions.ts';
+import {
   extractGeminiPromptText,
   GEMINI_ACTIVE_TEXT_MODEL,
   normalizeCommerceBackendOrdersUrl,
@@ -1377,6 +1383,164 @@ async function startServer() {
         ...(linkedEndpoint ? { linkedEndpoint, remoteSynced } : {}),
       },
     });
+  });
+
+  function authorizeResendAdmin(req: Request, res: Response): string | null {
+    const syncKey = getConfiguredSyncApiKey();
+    if (!syncKey) {
+      res.status(503).json({
+        ok: false,
+        error: 'STORE_SYNC_API_KEY must be configured on the server to manage suppressions.',
+      });
+      return null;
+    }
+    const suppliedKey = extractRequestApiKey(req);
+    if (!suppliedKey || !timingSafeHexEqual(suppliedKey, syncKey)) {
+      res.status(401).json({
+        ok: false,
+        error: 'Invalid or missing API authorization key.',
+      });
+      return null;
+    }
+    const resendKey = sanitizeConfiguredApiKey(process.env.RESEND_API_KEY);
+    if (!resendKey) {
+      res.status(503).json({
+        ok: false,
+        error: 'RESEND_API_KEY is not configured on the server.',
+      });
+      return null;
+    }
+    return resendKey;
+  }
+
+  // Add Suppression: POST /api/resend/suppressions { email }
+  app.post('/api/resend/suppressions', async (req: Request, res: Response) => {
+    const resendKey = authorizeResendAdmin(req, res);
+    if (!resendKey) return;
+
+    const body = (req.body || {}) as { email?: unknown };
+    const email = normalizeSuppressionEmail(body.email);
+    if (!email) {
+      res.status(400).json({
+        ok: false,
+        error: 'A valid email address is required.',
+      });
+      return;
+    }
+
+    try {
+      const upstream = await fetch(buildResendSuppressionUrl(), {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendKey}`,
+          'Content-Type': 'application/json',
+        },
+        signal: AbortSignal.timeout(8000),
+        body: JSON.stringify({ email }),
+      });
+      const payload = (await upstream.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!upstream.ok) {
+        res.status(sanitizeResendErrorStatus(upstream.status)).json({
+          ok: false,
+          error:
+            typeof payload.message === 'string'
+              ? payload.message.slice(0, 200)
+              : 'Unable to add suppression in Resend.',
+        });
+        return;
+      }
+      res.status(201).json({ ok: true, data: payload });
+    } catch {
+      res.status(502).json({
+        ok: false,
+        error: 'Failed to reach Resend suppressions API.',
+      });
+    }
+  });
+
+  // List Suppressions: GET /api/resend/suppressions
+  app.get('/api/resend/suppressions', async (req: Request, res: Response) => {
+    const resendKey = authorizeResendAdmin(req, res);
+    if (!resendKey) return;
+
+    const url = new URL(buildResendSuppressionUrl());
+    const rawLimit = typeof req.query.limit === 'string' ? Number(req.query.limit) : NaN;
+    if (Number.isInteger(rawLimit) && rawLimit >= 1 && rawLimit <= 100) {
+      url.searchParams.set('limit', String(rawLimit));
+    }
+    const rawAfter = normalizeSuppressionIdentifier(req.query.after);
+    if (rawAfter) url.searchParams.set('after', rawAfter);
+    const rawBefore = normalizeSuppressionIdentifier(req.query.before);
+    if (rawBefore) url.searchParams.set('before', rawBefore);
+
+    try {
+      const upstream = await fetch(url.toString(), {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${resendKey}`,
+        },
+        signal: AbortSignal.timeout(8000),
+      });
+      const payload = (await upstream.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!upstream.ok) {
+        res.status(sanitizeResendErrorStatus(upstream.status)).json({
+          ok: false,
+          error:
+            typeof payload.message === 'string'
+              ? payload.message.slice(0, 200)
+              : 'Unable to list suppressions from Resend.',
+        });
+        return;
+      }
+      res.status(200).json({ ok: true, data: payload });
+    } catch {
+      res.status(502).json({
+        ok: false,
+        error: 'Failed to reach Resend suppressions API.',
+      });
+    }
+  });
+
+  // Retrieve Suppression: GET /api/resend/suppressions/:idOrEmail
+  app.get('/api/resend/suppressions/:idOrEmail', async (req: Request, res: Response) => {
+    const resendKey = authorizeResendAdmin(req, res);
+    if (!resendKey) return;
+
+    const identifier = normalizeSuppressionIdentifier(req.params.idOrEmail);
+    if (!identifier) {
+      res.status(400).json({
+        ok: false,
+        error: 'A valid suppression ID or email address is required.',
+      });
+      return;
+    }
+
+    try {
+      const upstream = await fetch(buildResendSuppressionUrl(identifier), {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${resendKey}`,
+        },
+        signal: AbortSignal.timeout(8000),
+      });
+      const payload = (await upstream.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!upstream.ok) {
+        res.status(sanitizeResendErrorStatus(upstream.status)).json({
+          ok: false,
+          error:
+            typeof payload.message === 'string'
+              ? payload.message.slice(0, 200)
+              : 'Unable to retrieve suppression from Resend.',
+        });
+        return;
+      }
+      res.status(200).json({ ok: true, data: payload });
+    } catch {
+      res.status(502).json({
+        ok: false,
+        error: 'Failed to reach Resend suppressions API.',
+      });
+    }
   });
 
   const httpServer = http.createServer(app);

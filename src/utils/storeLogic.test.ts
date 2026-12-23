@@ -404,7 +404,7 @@ test('every brand on Brands page and every product brand has a registered logo s
   const { BRANDS, PRODUCTS } = await import('../data/catalog');
   const { BRAND_LOGO_REGISTRY, getBrandLogoMeta } = await import('./brandLogos');
 
-  assert.equal(BRANDS.length, 122);
+  assert.equal(BRANDS.length, 123);
   for (const brand of BRANDS) {
     assert.ok(
       BRAND_LOGO_REGISTRY[brand.id],
@@ -507,7 +507,7 @@ test('all 15 + 50 imported fragrance products from CSV exist in Fragrance depart
     'Gift Sets',
   ]);
   const fragranceProducts = filterProducts(PRODUCTS, { category: 'fragrance' });
-  assert.equal(PRODUCTS.length, 2738);
+  assert.equal(PRODUCTS.length, 2759);
   assert.equal(fragranceProducts.length, 1170);
 
   for (const handle of [...batch1Handles, ...batch2Handles]) {
@@ -4582,7 +4582,7 @@ test('removed fragrance imports stay absent while Narciso Rodriguez (20), Moschi
     assert.equal(resolveBrandAutoDepartment(PRODUCTS, brand), 'fragrance');
   }
 
-  assert.equal(PRODUCTS.length, 2738);
+  assert.equal(PRODUCTS.length, 2759);
   assert.equal(new Set(PRODUCTS.map((p) => p.id)).size, PRODUCTS.length);
   assert.equal(new Set(PRODUCTS.map((p) => p.slug)).size, PRODUCTS.length);
 });
@@ -4625,4 +4625,88 @@ test('every product across Fragrance, Hair, Skin, Makeup, Bath & Body, Mom & Bab
 
   const invalid = estimateDeliveryForPincode('00123');
   assert.equal(invalid.valid, false);
+});
+
+test('Resend suppressions helpers validate emails/IDs, block path injection, and build encoded REST URLs', async () => {
+  const {
+    buildResendSuppressionUrl,
+    normalizeSuppressionEmail,
+    normalizeSuppressionIdentifier,
+    sanitizeResendErrorStatus,
+  } = await import('./resendSuppressions');
+
+  assert.equal(
+    normalizeSuppressionEmail('  Steve.Wozniak@Example.COM  '),
+    'steve.wozniak@example.com'
+  );
+  assert.equal(normalizeSuppressionEmail('not-an-email'), null);
+  assert.equal(normalizeSuppressionEmail('a@b..com'), null);
+  assert.equal(normalizeSuppressionEmail('user/path@example.com'), null);
+
+  assert.equal(
+    normalizeSuppressionIdentifier('e169aa45-1ecf-4183-9955-b1499d5701d3'),
+    'e169aa45-1ecf-4183-9955-b1499d5701d3'
+  );
+  assert.equal(
+    normalizeSuppressionIdentifier('Steve.Wozniak@Example.com'),
+    'steve.wozniak@example.com'
+  );
+  assert.equal(normalizeSuppressionIdentifier('../emails'), null);
+  assert.equal(normalizeSuppressionIdentifier('abc?foo=bar'), null);
+
+  assert.equal(buildResendSuppressionUrl(), 'https://api.resend.com/suppressions');
+  assert.equal(
+    buildResendSuppressionUrl('steve.wozniak@example.com'),
+    'https://api.resend.com/suppressions/steve.wozniak%40example.com'
+  );
+  assert.throws(() => buildResendSuppressionUrl('../../admin'));
+
+  assert.equal(sanitizeResendErrorStatus(404), 404);
+  assert.equal(sanitizeResendErrorStatus(500), 502);
+});
+
+test('Toppik Hair catalog import adds 21 products with live media, logo registry, and auto-selected hair department', async () => {
+  const { BRANDS, TOPPIK_IMPORT_PRODUCTS } = await import('../data/catalog');
+  const { BRAND_LOGO_REGISTRY } = await import('./brandLogos');
+  const { resolveBrandAutoDepartment } = await import('./storeLogic');
+
+  assert.equal(TOPPIK_IMPORT_PRODUCTS.length, 21);
+
+  const brandEntry = BRANDS.find((b) => b.id === 'toppik');
+  assert.ok(brandEntry, 'Missing Toppik entry in BRANDS');
+  assert.equal(brandEntry.name, 'Toppik');
+
+  const logoEntry = BRAND_LOGO_REGISTRY.toppik;
+  assert.ok(logoEntry, 'Missing toppik entry in BRAND_LOGO_REGISTRY');
+  assert.equal(logoEntry.logoUrl, '/assets/brand-logos/toppik.svg');
+  assert.ok(logoEntry.showcaseImageUrl.startsWith('https://media.beautiful.in/'));
+
+  const toppikProducts = filterProducts(PRODUCTS, { category: 'all', brand: 'Toppik' });
+  assert.equal(toppikProducts.length, 21);
+  assert.equal(resolveBrandAutoDepartment(PRODUCTS, 'Toppik'), 'hair');
+
+  const allowedHairSubs = new Set(['Shampoo & Bond Care', 'Masks & Treatments', 'Colour & Beard', 'Styling']);
+  const ids = new Set<string>();
+  const slugs = new Set<string>();
+
+  for (const item of toppikProducts) {
+    assert.equal(item.brand, 'Toppik');
+    assert.equal(item.category, 'hair');
+    assert.ok(allowedHairSubs.has(item.subCategory), `Unexpected subCategory "${item.subCategory}" on ${item.slug}`);
+    assert.ok(item.price > 0, `Invalid price on ${item.slug}`);
+    if (item.mrp !== null) {
+      assert.ok(item.mrp > item.price, `Expected MRP > price when set on ${item.slug}`);
+    }
+    assert.ok(item.imageUrl?.startsWith('https://media.beautiful.in/'), `Expected live imageUrl on ${item.slug}`);
+    assert.ok((item.galleryImages?.length ?? 0) >= 1, `Expected galleryImages on ${item.slug}`);
+    assert.ok(
+      !/<|>|&[a-z]+;|data-pb-style/i.test(`${item.name} ${item.description} ${item.howToUse}`),
+      `Found raw HTML artifact on ${item.slug}`
+    );
+    assert.ok(!ids.has(item.id), `Duplicate id ${item.id}`);
+    assert.ok(!slugs.has(item.slug), `Duplicate slug ${item.slug}`);
+    ids.add(item.id);
+    slugs.add(item.slug);
+    assert.ok(resolveProductFromPathname(PRODUCTS, buildProductPath(item.slug)), `Route failed for ${item.slug}`);
+  }
 });
