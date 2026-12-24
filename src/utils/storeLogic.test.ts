@@ -408,7 +408,7 @@ test('every brand on Brands page and every product brand has a registered logo s
   const { BRANDS, PRODUCTS } = await import('../data/catalog');
   const { BRAND_LOGO_REGISTRY, getBrandLogoMeta } = await import('./brandLogos');
 
-  assert.equal(BRANDS.length, 125);
+  assert.equal(BRANDS.length, 124);
   for (const brand of BRANDS) {
     assert.ok(
       BRAND_LOGO_REGISTRY[brand.id],
@@ -489,18 +489,6 @@ test('all 15 + 50 imported fragrance products from CSV exist in Fragrance depart
     'bvlgari-aqva-pour-homme-edt-for-men-150ml',
     'bvlgari-blv-pour-homme-edt-for-men-100ml',
     'bvlgari-aqva-pour-homme-atlantiqve-edt-for-men-100ml',
-    'armaf-club-de-nuit-milestone-eau-de-parfum-for-women-105ml',
-    'the-pride-of-armaf-pour-homme-edp-for-men-100ml',
-    'the-pride-of-armaf-pour-femme-edp-for-women-100ml',
-    'armaf-shades-blue-eau-de-toilette-100ml',
-    'armaf-voyage-eau-de-parfum-for-men-100ml',
-    'armaf-voyage-bleu-eau-de-parfum-for-men-100ml',
-    'armaf-hunter-eau-de-parfum-for-men-100ml',
-    'armaf-vanity-femme-essence-eau-de-parfum-for-women-100ml',
-    'armaf-club-de-nuit-intense-eau-de-toilette-for-men-105ml',
-    'armaf-club-de-nuit-intense-eau-de-parfum-for-women-105ml',
-    'armaf-niche-bucephalus-x-eau-de-parfum-for-men-100ml',
-    'armaf-niche-bucephalus-ix-eau-de-parfum-for-men-100ml',
   ];
 
   const allowedSubCategories = new Set([
@@ -511,8 +499,8 @@ test('all 15 + 50 imported fragrance products from CSV exist in Fragrance depart
     'Gift Sets',
   ]);
   const fragranceProducts = filterProducts(PRODUCTS, { category: 'fragrance' });
-  assert.equal(PRODUCTS.length, 2778);
-  assert.equal(fragranceProducts.length, 1181);
+  assert.equal(PRODUCTS.length, 2766);
+  assert.equal(fragranceProducts.length, 1169);
 
   for (const handle of [...batch1Handles, ...batch2Handles]) {
     const product = PRODUCTS.find((p) => p.slug === handle);
@@ -2151,10 +2139,11 @@ test('all 13 explicitly requested fragrance products are removed while remaining
   // Remaining brand counts and registered brand entries stay accurate
   assert.equal(filterProducts(PRODUCTS, { category: 'all', brand: 'Creed' }).length, 3);
   assert.equal(filterProducts(PRODUCTS, { category: 'all', brand: 'Paco Rabanne' }).length, 6);
-  assert.equal(filterProducts(PRODUCTS, { category: 'all', brand: 'Armaf' }).length, 12);
+  assert.equal(filterProducts(PRODUCTS, { category: 'all', brand: 'Armaf' }).length, 0);
+  assert.equal(BRANDS.some((b) => b.name.toLowerCase() === 'armaf' || b.id === 'armaf'), false);
   assert.equal(filterProducts(PRODUCTS, { category: 'all', brand: 'Estee Lauder' }).length, 10);
   assert.equal(filterProducts(PRODUCTS, { category: 'all', brand: 'Ralph Lauren' }).length, 26);
-  for (const brandName of ['Creed', 'Paco Rabanne', 'Armaf', 'Estee Lauder', 'Ralph Lauren']) {
+  for (const brandName of ['Creed', 'Paco Rabanne', 'Estee Lauder', 'Ralph Lauren']) {
     assert.ok(BRANDS.some((b) => b.name === brandName), `Missing BRANDS entry for ${brandName}`);
   }
 });
@@ -4586,7 +4575,7 @@ test('removed fragrance imports stay absent while Narciso Rodriguez (20), Moschi
     assert.equal(resolveBrandAutoDepartment(PRODUCTS, brand), 'fragrance');
   }
 
-  assert.equal(PRODUCTS.length, 2778);
+  assert.equal(PRODUCTS.length, 2766);
   assert.equal(new Set(PRODUCTS.map((p) => p.id)).size, PRODUCTS.length);
   assert.equal(new Set(PRODUCTS.map((p) => p.slug)).size, PRODUCTS.length);
 });
@@ -4832,5 +4821,14 @@ test('Lancôme Fragrance catalog import adds 11 products with live media, logo r
     slugs.add(item.slug);
     assert.ok(resolveProductFromPathname(PRODUCTS, buildProductPath(item.slug)), `Route failed for ${item.slug}`);
   }
+});
+
+test('Armaf brand is completely removed from BRANDS, PRODUCTS, and BRAND_LOGO_REGISTRY', async () => {
+  const { BRANDS } = await import('../data/catalog');
+  const { BRAND_LOGO_REGISTRY } = await import('./brandLogos');
+
+  assert.equal(BRANDS.some((b) => b.id === 'armaf' || /armaf/i.test(b.name)), false);
+  assert.equal(PRODUCTS.some((p) => /armaf/i.test(p.brand) || /armaf/i.test(p.slug)), false);
+  assert.equal('armaf' in BRAND_LOGO_REGISTRY, false);
 });
 

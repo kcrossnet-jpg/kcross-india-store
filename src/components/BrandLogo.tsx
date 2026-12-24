@@ -917,43 +917,6 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
           </svg>
         );
 
-      case 'armaf':
-        return (
-          <svg
-            viewBox="0 0 260 72"
-            className="h-14 w-full max-w-[230px]"
-            role="img"
-            aria-label={`${brandName} logo`}
-          >
-            <polygon points="130,10 140,20 130,30 120,20" fill="none" stroke="#A16227" strokeWidth="1.6" />
-            <circle cx="130" cy="20" r="3" fill="#A16227" />
-            <text
-              x="130"
-              y="51"
-              textAnchor="middle"
-              fill="#1D1917"
-              fontFamily={SANS}
-              fontSize="24"
-              fontWeight="800"
-              letterSpacing="7"
-            >
-              ARMAF
-            </text>
-            <text
-              x="130"
-              y="62"
-              textAnchor="middle"
-              fill="#A16227"
-              fontFamily={SANS}
-              fontSize="7"
-              fontWeight="700"
-              letterSpacing="3"
-            >
-              STERLING PARFUMERIE
-            </text>
-          </svg>
-        );
-
       case 'azzaro':
         return (
           <svg viewBox="0 0 260 72" className="h-14 w-full max-w-[230px]" role="img" aria-label={`${brandName} logo`}>
