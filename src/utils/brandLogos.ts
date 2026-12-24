@@ -1128,6 +1128,15 @@ export const BRAND_LOGO_REGISTRY: Record<string, BrandLogoMeta> = {
     logoUrl: "/assets/brand-logos/kerrato.svg",
     showcaseImageUrl: "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218749340-natural_black-1.jpg",
   },
+  lancome: {
+    id: "lancome",
+    primaryColor: "#1A1517",
+    accentColor: "#9E6F78",
+    surfaceColor: "#FAF4F5",
+    monogram: "LA",
+    logoUrl: "/assets/brand-logos/lancome.svg",
+    showcaseImageUrl: "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001006142-1_optimised_2.jpg",
+  },
 };
 
 export function getBrandLogoMeta(brandId: string): BrandLogoMeta {

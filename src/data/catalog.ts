@@ -1053,6 +1053,14 @@ export const BRANDS: BrandInfo[] = [
     specialty: '100% plant-derived, chemical-free hair building fibres formulated for instant density, scalp coverage, and sweat-resistant wear',
     highlight: 'Hair Fibres in Natural Black, Dark, Medium & Light Brown',
   },
+  {
+    id: 'lancome',
+    name: 'Lancôme',
+    origin: 'Paris, France',
+    tier: 'Luxury',
+    specialty: 'Iconic Parisian maison founded in 1935, celebrated for luminous floral gourmand parfums, rose absolutes, and timeless feminine signatures',
+    highlight: 'La Vie Est Belle, Idôle, Trésor & Miracle',
+  },
 ];
 
 const CORE_PRODUCTS: Product[] = [
@@ -94522,7 +94530,459 @@ export const KERRATO_IMPORT_PRODUCTS: Product[] = [
   }
 ];
 
-export const PRODUCTS: Product[] = [...CORE_PRODUCTS, ...ALAN_TRUMAN_PRODUCTS, ...LOREAL_PRO_PRODUCTS, ...WELLA_PRO_PRODUCTS, ...MOM_BABY_IMPORT_PRODUCTS, ...TIGI_BED_HEAD_PRODUCTS, ...CERAVE_IMPORT_PRODUCTS, ...SALLY_HANSEN_PRODUCTS, ...BIOTOP_PRODUCTS, ...JIMMY_CHOO_IMPORT_PRODUCTS, ...SUGAR_COSMETICS_PRODUCTS, ...LATTAFA_PRODUCTS, ...FRENCH_AVENUE_PRODUCTS, ...KERASTASE_PRODUCTS, ...WAHL_PRODUCTS, ...SCHWARZKOPF_PRO_IMPORT_PRODUCTS, ...PRADA_IMPORT_PRODUCTS, ...LA_ROCHE_POSAY_IMPORT_PRODUCTS, ...MOROCCANOIL_PRODUCTS, ...CANTU_IMPORT_PRODUCTS, ...THE_ORDINARY_IMPORT_PRODUCTS, ...NARS_PRODUCTS, ...TARTE_PRODUCTS, ...NATASHA_DENONA_PRODUCTS, ...FENTY_BEAUTY_PRODUCTS, ...TOO_FACED_PRODUCTS, ...COLORBAR_IMPORT_PRODUCTS, ...BIGEN_IMPORT_PRODUCTS, ...CETAPHIL_IMPORT_PRODUCTS, ...AVEENO_IMPORT_PRODUCTS, ...CETAPHIL_BABY_IMPORT_PRODUCTS, ...SUAVE_KIDS_IMPORT_PRODUCTS, ...CHICCO_IMPORT_PRODUCTS, ...MANCERA_IMPORT_PRODUCTS, ...MEMO_PARIS_IMPORT_PRODUCTS, ...MONTALE_PARIS_IMPORT_PRODUCTS, ...CASAMORATI_IMPORT_PRODUCTS, ...BVLGARI_IMPORT_PRODUCTS, ...NASOMATTO_IMPORT_PRODUCTS, ...PARFUMS_DE_MARLY_IMPORT_PRODUCTS, ...XERJOFF_IMPORT_PRODUCTS, ...ETAT_LIBRE_DORANGE_IMPORT_PRODUCTS, ...ORTO_PARISI_IMPORT_PRODUCTS, ...NISHANE_IMPORT_PRODUCTS, ...NARCISO_RODRIGUEZ_SEPHORA_IMPORT_PRODUCTS, ...MOSCHINO_SEPHORA_IMPORT_PRODUCTS, ...GUCCI_PARCOS_IMPORT_PRODUCTS, ...RASASI_FRAGKART_IMPORT_PRODUCTS, ...TOPPIK_IMPORT_PRODUCTS, ...KERRATO_IMPORT_PRODUCTS];
+export const LANCOME_IMPORT_PRODUCTS: Product[] = [
+  {
+    "id": "bf-3128",
+    "slug": "lancome-idole-eau-de-parfum-100-ml",
+    "brand": "Lancôme",
+    "name": "Idôle Eau de Parfum (100 ml)",
+    "subtitle": "100 ml · Fresh Floral · Bergamot, Jasmine & Vanilla",
+    "category": "fragrance",
+    "subCategory": "Eau de Parfum",
+    "price": 7980,
+    "mrp": 10500,
+    "rating": 4.8,
+    "reviewCount": 146,
+    "inStock": true,
+    "tag": "Luxury",
+    "visualForm": "perfume",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001006142-1_optimised_2.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001006142-1_optimised_2.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001006142-2_optimised_2.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001006142-3_optimised_2.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001006142-4_optimised_2.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001006142-5_optimised_2.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001006142-6_optimised_2.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001006142-7_optimised_2.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001006142-8_optimised_2.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001006142-9_optimised_2.jpg"
+    ],
+    "surfaceTone": "#FAF2F4",
+    "accentTone": "#B76E79",
+    "description": "Lancôme Idôle Eau de Parfum is a luminous, long-lasting fresh floral women's fragrance opening with bright bergamot, blossoming into radiant jasmine, and settling over a soft vanilla trail.",
+    "howToUse": "Spritz lightly onto pulse points including wrists, neck, and behind the ears from about 15 cm away. Allow to dry naturally without rubbing.",
+    "keyIngredients": [
+      "Bergamot",
+      "Jasmine",
+      "Vanilla"
+    ],
+    "variants": [
+      {
+        "label": "100 ml · Eau de Parfum",
+        "price": 7980,
+        "mrp": 10500,
+        "swatchHex": "#E8B7BE"
+      }
+    ]
+  },
+  {
+    "id": "bf-3129",
+    "slug": "lancome-idole-eau-de-parfum-refillable-50-ml",
+    "brand": "Lancôme",
+    "name": "Idôle Eau de Parfum Refillable (50 ml)",
+    "subtitle": "50 ml · Refillable · Rose, Jasmine & Clean Chypre",
+    "category": "fragrance",
+    "subCategory": "Eau de Parfum",
+    "price": 5100,
+    "mrp": 8000,
+    "rating": 4.7,
+    "reviewCount": 118,
+    "inStock": true,
+    "tag": "Weekly Deal",
+    "visualForm": "perfume",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001976889-1_optimised_1.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001976889-1_optimised_1.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001976889-2_optimised_1.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001976889-3_optimised_1.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001976889-4_optimised_1.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001976889-5_optimised_1.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001976889-6_optimised_1.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001976889-7_optimised.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001976889-8_optimised.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001976889-9_optimised.jpg"
+    ],
+    "surfaceTone": "#FAF2F4",
+    "accentTone": "#B76E79",
+    "description": "Housed in an ultra-slim refillable silhouette, Lancôme Idôle Eau de Parfum pairs sparkling citrus, sustainably sourced rose essence, spotless jasmine absolute, and white musk over a clean chypre and vanilla base.",
+    "howToUse": "Apply to neck, wrists, and inner elbows from a short distance. Let the fragrance settle naturally without rubbing wrists together.",
+    "keyIngredients": [
+      "Spotless Jasmine Absolute",
+      "Rose Essence",
+      "Clean Chypre Accord",
+      "White Musk & Vanilla"
+    ],
+    "variants": [
+      {
+        "label": "50 ml · Refillable EDP",
+        "price": 5100,
+        "mrp": 8000,
+        "swatchHex": "#E3AEB6"
+      }
+    ]
+  },
+  {
+    "id": "bf-3130",
+    "slug": "lancome-la-vie-est-belle-eau-de-parfum-100-ml",
+    "brand": "Lancôme",
+    "name": "La Vie Est Belle L'Eau de Parfum (100 ml)",
+    "subtitle": "100 ml · Floral Gourmand · Iris, Praline & Vanilla",
+    "category": "fragrance",
+    "subCategory": "Eau de Parfum",
+    "price": 8189,
+    "mrp": 10500,
+    "rating": 4.9,
+    "reviewCount": 214,
+    "inStock": true,
+    "tag": "Bestseller",
+    "visualForm": "perfume",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/3/6/3605533286555-1.png",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/3/6/3605533286555-1.png",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/3/6/3605533286555-1_1.png"
+    ],
+    "surfaceTone": "#FBF3F1",
+    "accentTone": "#A6636C",
+    "description": "Lancôme's signature La Vie Est Belle Eau de Parfum blends juicy black currant and pear with an elegant heart of iris, jasmine, and orange blossom, resting on a warm, addictive base of praline, vanilla, patchouli, and tonka bean.",
+    "howToUse": "Mist onto pulse points such as the neck, wrists, and collarbone for a luminous, long-wearing trail from day to evening.",
+    "keyIngredients": [
+      "Black Currant & Pear",
+      "Iris, Jasmine & Orange Blossom",
+      "Praline & Vanilla",
+      "Patchouli & Tonka Bean"
+    ],
+    "variants": [
+      {
+        "label": "100 ml · Eau de Parfum",
+        "price": 8189,
+        "mrp": 10500,
+        "swatchHex": "#E8C3BF"
+      }
+    ]
+  },
+  {
+    "id": "bf-3131",
+    "slug": "lancome-la-vie-est-belle-rose-extraordinaire-edp-100-ml",
+    "brand": "Lancôme",
+    "name": "La Vie Est Belle Rose Extraordinaire EDP (100 ml)",
+    "subtitle": "100 ml · Floral Rose · Three Roses, Iris & Woody Musk",
+    "category": "fragrance",
+    "subCategory": "Eau de Parfum",
+    "price": 7150,
+    "mrp": 10500,
+    "rating": 4.8,
+    "reviewCount": 89,
+    "inStock": true,
+    "tag": "New",
+    "visualForm": "perfume",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001006164-1.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001006164-1.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001006164-2.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001006164-3.jpg"
+    ],
+    "surfaceTone": "#FBF0F4",
+    "accentTone": "#B84C6E",
+    "description": "Rose Extraordinaire is a fresh, modern rose-led eau de parfum in the La Vie Est Belle collection. Opening with bergamot, orange, and crisp green notes, it reveals a luminous heart of rose water, rose damascena absolute, rose accord, and powdery iris over a soft woody musk and amber base.",
+    "howToUse": "Spray on the wrists, neck, and behind the ears from about 15 cm. Let dry without rubbing. For external use only.",
+    "keyIngredients": [
+      "Bergamot & Orange",
+      "Rose Water & Damascena Absolute",
+      "Powdery Iris",
+      "Woody Musk & Soft Amber"
+    ],
+    "variants": [
+      {
+        "label": "100 ml · Eau de Parfum",
+        "price": 7150,
+        "mrp": 10500,
+        "swatchHex": "#D98EA5"
+      }
+    ]
+  },
+  {
+    "id": "bf-3132",
+    "slug": "lancome-la-vie-est-belle-iris-absolu-edp",
+    "brand": "Lancôme",
+    "name": "La Vie Est Belle Iris Absolu Eau de Parfum",
+    "subtitle": "Floral Gourmand · Black Currant, Iris & Praline",
+    "category": "fragrance",
+    "subCategory": "Eau de Parfum",
+    "price": 7480,
+    "mrp": null,
+    "rating": 4.7,
+    "reviewCount": 74,
+    "inStock": true,
+    "tag": "Luxury",
+    "visualForm": "perfume",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/6/1/61phfa53uil.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/6/1/61phfa53uil.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/8/1/81h5-prpobl.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/6/1/615s8uurepl.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/6/1/61yctpqothl.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/6/1/61rt5cdpd5l.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/1/71wgw7sucwl.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/6/1/61aqah0iabl.jpg"
+    ],
+    "surfaceTone": "#F9F1F3",
+    "accentTone": "#8F5A6B",
+    "description": "Crafted in the spirit of joyous French femininity, Lancôme La Vie Est Belle Iris Absolu pairs sparkling black currant and pear with a rich floral heart of iris, jasmine, and orange blossom, grounded by praline, vanilla, patchouli, and tonka bean.",
+    "howToUse": "Spritz onto warm pulse points for effortless everyday elegance and evening wear.",
+    "keyIngredients": [
+      "Black Currant & Pear",
+      "Iris & Jasmine",
+      "Orange Blossom",
+      "Praline, Vanilla & Tonka Bean"
+    ],
+    "variants": [
+      {
+        "label": "Eau de Parfum",
+        "price": 7480,
+        "mrp": null,
+        "swatchHex": "#C895A3"
+      }
+    ]
+  },
+  {
+    "id": "bf-3133",
+    "slug": "lancome-la-vie-est-belle-soleil-cristal-edp-50-ml",
+    "brand": "Lancôme",
+    "name": "La Vie Est Belle Soleil Cristal EDP (50 ml)",
+    "subtitle": "50 ml · Solar Floral · Mandarin, Ylang-Ylang & Coconut",
+    "category": "fragrance",
+    "subCategory": "Eau de Parfum",
+    "price": 6660,
+    "mrp": null,
+    "rating": 4.6,
+    "reviewCount": 63,
+    "inStock": true,
+    "tag": "Luxury",
+    "visualForm": "perfume",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/3/1/318qom7ugjl.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/3/1/318qom7ugjl.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/1/71y-pgweoxl.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/1/717jlvsucql.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/8/1/81tubtbl5kl.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/3/1/31ag4p7vxql.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/8/1/81ucepxxoll.jpg"
+    ],
+    "surfaceTone": "#FBF5F1",
+    "accentTone": "#C98B63",
+    "description": "Capturing the warmth of a sunlit summer day, La Vie Est Belle Soleil Cristal sparkles with fresh white florals and mandarin, opening into a radiant heart of ylang-ylang, creamy coconut accord, and warm vanilla inside a holographic crystal bottle.",
+    "howToUse": "Apply parfum on your neck and wrists, as well as inside the elbows or behind the knees, for a radiant, long-lasting scent.",
+    "keyIngredients": [
+      "Sparkling Mandarin",
+      "White Florals & Ylang-Ylang",
+      "Coconut Accord",
+      "Warm Vanilla"
+    ],
+    "variants": [
+      {
+        "label": "50 ml · Eau de Parfum",
+        "price": 6660,
+        "mrp": null,
+        "swatchHex": "#E9C8B3"
+      }
+    ]
+  },
+  {
+    "id": "bf-3134",
+    "slug": "lancome-la-vie-est-belle-intensement-edp-100-ml",
+    "brand": "Lancôme",
+    "name": "La Vie Est Belle Intensément EDP (100 ml)",
+    "subtitle": "100 ml · Warm Floral · Red Iris, Raspberry & Vanilla",
+    "category": "fragrance",
+    "subCategory": "Eau de Parfum",
+    "price": 8350,
+    "mrp": 11500,
+    "rating": 4.8,
+    "reviewCount": 97,
+    "inStock": true,
+    "tag": "Luxury",
+    "visualForm": "perfume",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/3/6/3614272992054-1.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/3/6/3614272992054-1.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/3/6/3614272992054-2.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/3/6/3614272992054-3.jpg"
+    ],
+    "surfaceTone": "#FAEEF3",
+    "accentTone": "#A6325F",
+    "description": "La Vie Est Belle Intensément introduces an addictive fusion of vivid red iris and warm vanilla to the iconic family. Brightened by rich raspberry and bergamot, its jasmine heart settles into creamy vanilla and smooth sandalwood.",
+    "howToUse": "Spray lightly on pulse points at the neck, wrists, and decolletage. Reapply as desired for evening intensity.",
+    "keyIngredients": [
+      "Raspberry & Bergamot",
+      "Red Iris & Jasmine",
+      "Warm Vanilla",
+      "Sandalwood"
+    ],
+    "variants": [
+      {
+        "label": "100 ml · Eau de Parfum",
+        "price": 8350,
+        "mrp": 11500,
+        "swatchHex": "#C85A82"
+      }
+    ]
+  },
+  {
+    "id": "bf-3135",
+    "slug": "lancome-miracle-eau-de-parfum-100-ml",
+    "brand": "Lancôme",
+    "name": "Miracle Eau de Parfum (100 ml)",
+    "subtitle": "100 ml · Spicy Floral · Lychee, Freesia & Ginger",
+    "category": "fragrance",
+    "subCategory": "Eau de Parfum",
+    "price": 9545,
+    "mrp": null,
+    "rating": 4.7,
+    "reviewCount": 82,
+    "inStock": true,
+    "tag": "Luxury",
+    "visualForm": "perfume",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/3/1/3147758029383-1.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/3/1/3147758029383-1.jpg"
+    ],
+    "surfaceTone": "#FBF1F3",
+    "accentTone": "#B85C76",
+    "description": "Joyful, empowering, and inspiring, Lancôme Miracle is a vibrant floral eau de parfum bursting with dewy freesia, juicy lychee, jasmine, and magnolia, subtly peppered with ginger and balanced by serene warm amber notes.",
+    "howToUse": "Mist onto wrists, neck, and behind the ears from 15 cm away for an uplifting daytime signature.",
+    "keyIngredients": [
+      "Lychee & Freesia",
+      "Jasmine & Magnolia",
+      "Spiced Ginger",
+      "Warm Amber"
+    ],
+    "variants": [
+      {
+        "label": "100 ml · Eau de Parfum",
+        "price": 9545,
+        "mrp": null,
+        "swatchHex": "#E4A6B6"
+      }
+    ]
+  },
+  {
+    "id": "bf-3136",
+    "slug": "lancome-tresor-eau-de-parfum-100-ml",
+    "brand": "Lancôme",
+    "name": "Trésor Eau de Parfum (100 ml)",
+    "subtitle": "100 ml · Powdery Floral · Rose Petals, Apricot & Amber",
+    "category": "fragrance",
+    "subCategory": "Eau de Parfum",
+    "price": 8580,
+    "mrp": null,
+    "rating": 4.8,
+    "reviewCount": 105,
+    "inStock": true,
+    "tag": "Luxury",
+    "visualForm": "perfume",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/3/1/3147758034929-1.png",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/3/1/3147758034929-1.png"
+    ],
+    "surfaceTone": "#FBF4EE",
+    "accentTone": "#B87A52",
+    "description": "A timeless floral, fruity, and powdery classic, Lancôme Trésor opens with luminous rose petals and apricot blossom surrounded by peach tree flower, unfolding into lily-of-the-valley, iris, heliotrope, vanilla, and warm amber.",
+    "howToUse": "Apply to clean pulse points at the throat and wrists. Allow the scent to bloom naturally on skin.",
+    "keyIngredients": [
+      "Rose Petals & Apricot Blossom",
+      "Peach Tree Flower & Iris",
+      "Lily-of-the-Valley & Heliotrope",
+      "Vanilla & Amber"
+    ],
+    "variants": [
+      {
+        "label": "100 ml · Eau de Parfum",
+        "price": 8580,
+        "mrp": null,
+        "swatchHex": "#DFA986"
+      }
+    ]
+  },
+  {
+    "id": "bf-3137",
+    "slug": "lancome-tresor-midnight-rose-edp-75-ml",
+    "brand": "Lancôme",
+    "name": "Trésor Midnight Rose Eau de Parfum (75 ml)",
+    "subtitle": "75 ml · Fruity Rose · Raspberry, Peony & Cedar",
+    "category": "fragrance",
+    "subCategory": "Eau de Parfum",
+    "price": 8340,
+    "mrp": null,
+    "rating": 4.7,
+    "reviewCount": 78,
+    "inStock": true,
+    "tag": "Luxury",
+    "visualForm": "perfume",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/3/6/3605532423265-1.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/3/6/3605532423265-1.jpg"
+    ],
+    "surfaceTone": "#F6EFF7",
+    "accentTone": "#7A3D73",
+    "description": "Launched in 2011, Lancôme Trésor Midnight Rose captivates with candied raspberry and rose absolute layered over jasmine, peony, currant buds, and pink pepper, drying down to warm Virginian cedar, musk, and vanilla.",
+    "howToUse": "Spritz onto wrists, neck, and behind the ears for a playful yet seductive evening scent.",
+    "keyIngredients": [
+      "Raspberry Rose Absolute",
+      "Jasmine, Peony & Pink Pepper",
+      "Currant Buds",
+      "Virginian Cedar, Musk & Vanilla"
+    ],
+    "variants": [
+      {
+        "label": "75 ml · Eau de Parfum",
+        "price": 8340,
+        "mrp": null,
+        "swatchHex": "#9B5994"
+      }
+    ]
+  },
+  {
+    "id": "bf-3138",
+    "slug": "lancome-la-nuit-tresor-eau-de-toilette-100-ml",
+    "brand": "Lancôme",
+    "name": "La Nuit Trésor Eau de Toilette (100 ml)",
+    "subtitle": "100 ml · Floral Fruity · Raspberry, Damask Rose & Vanilla",
+    "category": "fragrance",
+    "subCategory": "Eau de Toilette",
+    "price": 8750,
+    "mrp": null,
+    "rating": 4.8,
+    "reviewCount": 68,
+    "inStock": true,
+    "tag": "Luxury",
+    "visualForm": "perfume",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/3/6/3614271425966-1.png",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/3/6/3614271425966-1.png"
+    ],
+    "surfaceTone": "#F9EEF2",
+    "accentTone": "#8C2D53",
+    "description": "Created by Christophe Raynaud and Amandine Clerc-Marie in 2017, La Nuit Trésor Eau de Toilette is a sparkling floral fruity fragrance uniting raspberry, blackberry, lychee, black currant, and bergamot with Damask rose, peony, and lily-of-the-valley over Tahitian vanilla, patchouli, and white musk.",
+    "howToUse": "Mist generously on pulse points including neck, wrists, and inner elbows for a radiant fruity-floral trail.",
+    "keyIngredients": [
+      "Raspberry, Blackberry & Lychee",
+      "Damask Rose & Peony",
+      "Lily-of-the-Valley",
+      "Tahitian Vanilla & White Musk"
+    ],
+    "variants": [
+      {
+        "label": "100 ml · Eau de Toilette",
+        "price": 8750,
+        "mrp": null,
+        "swatchHex": "#B34B72"
+      }
+    ]
+  }
+];
+
+export const PRODUCTS: Product[] = [...CORE_PRODUCTS, ...ALAN_TRUMAN_PRODUCTS, ...LOREAL_PRO_PRODUCTS, ...WELLA_PRO_PRODUCTS, ...MOM_BABY_IMPORT_PRODUCTS, ...TIGI_BED_HEAD_PRODUCTS, ...CERAVE_IMPORT_PRODUCTS, ...SALLY_HANSEN_PRODUCTS, ...BIOTOP_PRODUCTS, ...JIMMY_CHOO_IMPORT_PRODUCTS, ...SUGAR_COSMETICS_PRODUCTS, ...LATTAFA_PRODUCTS, ...FRENCH_AVENUE_PRODUCTS, ...KERASTASE_PRODUCTS, ...WAHL_PRODUCTS, ...SCHWARZKOPF_PRO_IMPORT_PRODUCTS, ...PRADA_IMPORT_PRODUCTS, ...LA_ROCHE_POSAY_IMPORT_PRODUCTS, ...MOROCCANOIL_PRODUCTS, ...CANTU_IMPORT_PRODUCTS, ...THE_ORDINARY_IMPORT_PRODUCTS, ...NARS_PRODUCTS, ...TARTE_PRODUCTS, ...NATASHA_DENONA_PRODUCTS, ...FENTY_BEAUTY_PRODUCTS, ...TOO_FACED_PRODUCTS, ...COLORBAR_IMPORT_PRODUCTS, ...BIGEN_IMPORT_PRODUCTS, ...CETAPHIL_IMPORT_PRODUCTS, ...AVEENO_IMPORT_PRODUCTS, ...CETAPHIL_BABY_IMPORT_PRODUCTS, ...SUAVE_KIDS_IMPORT_PRODUCTS, ...CHICCO_IMPORT_PRODUCTS, ...MANCERA_IMPORT_PRODUCTS, ...MEMO_PARIS_IMPORT_PRODUCTS, ...MONTALE_PARIS_IMPORT_PRODUCTS, ...CASAMORATI_IMPORT_PRODUCTS, ...BVLGARI_IMPORT_PRODUCTS, ...NASOMATTO_IMPORT_PRODUCTS, ...PARFUMS_DE_MARLY_IMPORT_PRODUCTS, ...XERJOFF_IMPORT_PRODUCTS, ...ETAT_LIBRE_DORANGE_IMPORT_PRODUCTS, ...ORTO_PARISI_IMPORT_PRODUCTS, ...NISHANE_IMPORT_PRODUCTS, ...NARCISO_RODRIGUEZ_SEPHORA_IMPORT_PRODUCTS, ...MOSCHINO_SEPHORA_IMPORT_PRODUCTS, ...GUCCI_PARCOS_IMPORT_PRODUCTS, ...RASASI_FRAGKART_IMPORT_PRODUCTS, ...TOPPIK_IMPORT_PRODUCTS, ...KERRATO_IMPORT_PRODUCTS, ...LANCOME_IMPORT_PRODUCTS];
 export const STORES: StoreLocation[] = [
   {
     id: 'store-bandra',

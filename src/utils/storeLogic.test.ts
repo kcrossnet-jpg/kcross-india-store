@@ -408,7 +408,7 @@ test('every brand on Brands page and every product brand has a registered logo s
   const { BRANDS, PRODUCTS } = await import('../data/catalog');
   const { BRAND_LOGO_REGISTRY, getBrandLogoMeta } = await import('./brandLogos');
 
-  assert.equal(BRANDS.length, 124);
+  assert.equal(BRANDS.length, 125);
   for (const brand of BRANDS) {
     assert.ok(
       BRAND_LOGO_REGISTRY[brand.id],
@@ -511,8 +511,8 @@ test('all 15 + 50 imported fragrance products from CSV exist in Fragrance depart
     'Gift Sets',
   ]);
   const fragranceProducts = filterProducts(PRODUCTS, { category: 'fragrance' });
-  assert.equal(PRODUCTS.length, 2767);
-  assert.equal(fragranceProducts.length, 1170);
+  assert.equal(PRODUCTS.length, 2778);
+  assert.equal(fragranceProducts.length, 1181);
 
   for (const handle of [...batch1Handles, ...batch2Handles]) {
     const product = PRODUCTS.find((p) => p.slug === handle);
@@ -4586,7 +4586,7 @@ test('removed fragrance imports stay absent while Narciso Rodriguez (20), Moschi
     assert.equal(resolveBrandAutoDepartment(PRODUCTS, brand), 'fragrance');
   }
 
-  assert.equal(PRODUCTS.length, 2767);
+  assert.equal(PRODUCTS.length, 2778);
   assert.equal(new Set(PRODUCTS.map((p) => p.id)).size, PRODUCTS.length);
   assert.equal(new Set(PRODUCTS.map((p) => p.slug)).size, PRODUCTS.length);
 });
@@ -4786,5 +4786,51 @@ test('isFirestoreConnectivityError classifies offline, unavailable, and missing-
     isFirestoreConnectivityError({ code: 'invalid-argument', message: 'Bad field value' }),
     false
   );
+});
+
+test('Lancôme Fragrance catalog import adds 11 products with live media, logo registry, and auto-selected fragrance department', async () => {
+  const { BRANDS, LANCOME_IMPORT_PRODUCTS } = await import('../data/catalog');
+  const { BRAND_LOGO_REGISTRY } = await import('./brandLogos');
+  const { resolveBrandAutoDepartment } = await import('./storeLogic');
+
+  assert.equal(LANCOME_IMPORT_PRODUCTS.length, 11);
+
+  const brandEntry = BRANDS.find((b) => b.id === 'lancome');
+  assert.ok(brandEntry, 'Missing Lancôme entry in BRANDS');
+  assert.equal(brandEntry.name, 'Lancôme');
+
+  const logoEntry = BRAND_LOGO_REGISTRY.lancome;
+  assert.ok(logoEntry, 'Missing lancome entry in BRAND_LOGO_REGISTRY');
+  assert.equal(logoEntry.logoUrl, '/assets/brand-logos/lancome.svg');
+  assert.ok(logoEntry.showcaseImageUrl.startsWith('https://media.beautiful.in/'));
+
+  const lancomeProducts = filterProducts(PRODUCTS, { category: 'all', brand: 'Lancôme' });
+  assert.equal(lancomeProducts.length, 11);
+  assert.equal(resolveBrandAutoDepartment(PRODUCTS, 'Lancôme'), 'fragrance');
+
+  const allowedFragranceSubs = new Set(['Eau de Parfum', 'Eau de Toilette']);
+  const ids = new Set<string>();
+  const slugs = new Set<string>();
+
+  for (const item of lancomeProducts) {
+    assert.equal(item.brand, 'Lancôme');
+    assert.equal(item.category, 'fragrance');
+    assert.ok(allowedFragranceSubs.has(item.subCategory), `Unexpected subCategory "${item.subCategory}" on ${item.slug}`);
+    assert.ok(item.price > 0, `Invalid price on ${item.slug}`);
+    if (item.mrp !== null) {
+      assert.ok(item.mrp > item.price, `Expected MRP > price when set on ${item.slug}`);
+    }
+    assert.ok(item.imageUrl?.startsWith('https://media.beautiful.in/'), `Expected live imageUrl on ${item.slug}`);
+    assert.ok((item.galleryImages?.length ?? 0) >= 1, `Expected galleryImages on ${item.slug}`);
+    assert.ok(
+      !/<|>|&[a-z]+;|Ã|ï»¿/i.test(`${item.name} ${item.description} ${item.howToUse}`),
+      `Found HTML or encoding artifact on ${item.slug}`
+    );
+    assert.ok(!ids.has(item.id), `Duplicate id ${item.id}`);
+    assert.ok(!slugs.has(item.slug), `Duplicate slug ${item.slug}`);
+    ids.add(item.id);
+    slugs.add(item.slug);
+    assert.ok(resolveProductFromPathname(PRODUCTS, buildProductPath(item.slug)), `Route failed for ${item.slug}`);
+  }
 });
 
