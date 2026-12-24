@@ -1119,6 +1119,15 @@ export const BRAND_LOGO_REGISTRY: Record<string, BrandLogoMeta> = {
     logoUrl: "/assets/brand-logos/toppik.svg",
     showcaseImageUrl: "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/_/6/_667820012011-main.jpg",
   },
+  kerrato: {
+    id: "kerrato",
+    primaryColor: "#181917",
+    accentColor: "#2D5A3D",
+    surfaceColor: "#F4F8F5",
+    monogram: "KE",
+    logoUrl: "/assets/brand-logos/kerrato.svg",
+    showcaseImageUrl: "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218749340-natural_black-1.jpg",
+  },
 };
 
 export function getBrandLogoMeta(brandId: string): BrandLogoMeta {

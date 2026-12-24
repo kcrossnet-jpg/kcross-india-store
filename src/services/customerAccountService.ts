@@ -15,7 +15,9 @@ import {
 import {
   buildFirestoreErrorInfo,
   db,
+  ensureFirestoreReachable,
   handleFirestoreError,
+  isFirestoreConnectivityError,
   OperationType,
 } from '../firebase';
 import { PRODUCTS } from '../data/catalog';
@@ -41,11 +43,21 @@ function sanitizeWishlist(ids: string[]): string[] {
   ).slice(0, 50);
 }
 
+function handleOptionalFirestoreError(
+  error: unknown,
+  operationType: OperationType,
+  path: string | null
+): void {
+  if (isFirestoreConnectivityError(error)) return;
+  handleFirestoreError(error, operationType, path);
+}
+
 export async function ensureCustomerDocs(
   user: User,
   localWishlistIds: string[]
 ): Promise<void> {
   if (!db) return;
+  if (!(await ensureFirestoreReachable())) return;
   const uid = user.uid;
   const userPath = `users/${uid}`;
   const privatePath = `users/${uid}/private/profile`;
@@ -68,7 +80,8 @@ export async function ensureCustomerDocs(
   try {
     userSnap = await getDoc(userRef);
   } catch (error) {
-    handleFirestoreError(error, OperationType.GET, userPath);
+    handleOptionalFirestoreError(error, OperationType.GET, userPath);
+    return;
   }
 
   if (!userSnap.exists()) {
@@ -81,7 +94,8 @@ export async function ensureCustomerDocs(
         updatedAt: serverTimestamp(),
       });
     } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, userPath);
+      handleOptionalFirestoreError(error, OperationType.CREATE, userPath);
+      return;
     }
   }
 
@@ -89,7 +103,8 @@ export async function ensureCustomerDocs(
   try {
     privateSnap = await getDoc(privateRef);
   } catch (error) {
-    handleFirestoreError(error, OperationType.GET, privatePath);
+    handleOptionalFirestoreError(error, OperationType.GET, privatePath);
+    return;
   }
 
   if (!privateSnap.exists()) {
@@ -105,7 +120,7 @@ export async function ensureCustomerDocs(
         updatedAt: serverTimestamp(),
       });
     } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, privatePath);
+      handleOptionalFirestoreError(error, OperationType.CREATE, privatePath);
     }
   }
 }
@@ -123,6 +138,7 @@ export async function saveCustomerDeliveryProfile(
   }
 ): Promise<void> {
   if (!db) return;
+  if (!(await ensureFirestoreReachable())) return;
   const userPath = `users/${uid}`;
   const privatePath = `users/${uid}/private/profile`;
   const userRef = doc(db, 'users', uid);
@@ -152,7 +168,8 @@ export async function saveCustomerDeliveryProfile(
       });
     }
   } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, userPath);
+    handleOptionalFirestoreError(error, OperationType.WRITE, userPath);
+    return;
   }
 
   try {
@@ -180,7 +197,7 @@ export async function saveCustomerDeliveryProfile(
       });
     }
   } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, privatePath);
+    handleOptionalFirestoreError(error, OperationType.WRITE, privatePath);
   }
 }
 
@@ -189,6 +206,7 @@ export async function syncWishlistToCloud(
   wishlistIds: string[]
 ): Promise<void> {
   if (!db) return;
+  if (!(await ensureFirestoreReachable())) return;
   const userPath = `users/${uid}`;
   const privatePath = `users/${uid}/private/profile`;
   const userRef = doc(db, 'users', uid);
@@ -222,7 +240,7 @@ export async function syncWishlistToCloud(
       });
     }
   } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, `${userPath} -> ${privatePath}`);
+    handleOptionalFirestoreError(error, OperationType.WRITE, `${userPath} -> ${privatePath}`);
   }
 }
 
@@ -231,6 +249,7 @@ export async function saveOrderToCloud(
   order: OrderRecord
 ): Promise<void> {
   if (!db || !uid.trim()) return;
+  if (!(await ensureFirestoreReachable())) return;
   const orderId = order.orderNumber.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 32);
   const orderPath = `users/${uid}/orders/${orderId}`;
   const { itemsSummary, itemCount } = formatOrderItemsSummary(order.items);
@@ -290,7 +309,7 @@ export async function saveOrderToCloud(
       createdAt: serverTimestamp(),
     });
   } catch (error) {
-    handleFirestoreError(error, OperationType.CREATE, orderPath);
+    handleOptionalFirestoreError(error, OperationType.CREATE, orderPath);
   }
 }
 
@@ -299,6 +318,7 @@ export async function saveBookingToCloud(
   booking: ServiceBooking
 ): Promise<void> {
   if (!db) return;
+  if (!(await ensureFirestoreReachable())) return;
   const bookingId = booking.id.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 32);
   const bookingPath = `users/${uid}/bookings/${bookingId}`;
 
@@ -331,7 +351,7 @@ export async function saveBookingToCloud(
       createdAt: serverTimestamp(),
     });
   } catch (error) {
-    handleFirestoreError(error, OperationType.CREATE, bookingPath);
+    handleOptionalFirestoreError(error, OperationType.CREATE, bookingPath);
   }
 }
 
@@ -340,13 +360,14 @@ export async function deleteBookingFromCloud(
   bookingId: string
 ): Promise<void> {
   if (!db) return;
+  if (!(await ensureFirestoreReachable())) return;
   const cleanId = bookingId.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 32);
   if (!cleanId) return;
   const bookingPath = `users/${uid}/bookings/${cleanId}`;
   try {
     await deleteDoc(doc(db, 'users', uid, 'bookings', cleanId));
   } catch (error) {
-    handleFirestoreError(error, OperationType.DELETE, bookingPath);
+    handleOptionalFirestoreError(error, OperationType.DELETE, bookingPath);
   }
 }
 
@@ -395,27 +416,34 @@ export function subscribeCustomerData(
     error: unknown,
     operationType: OperationType = OperationType.GET
   ) => {
+    if (isFirestoreConnectivityError(error)) return;
     const errInfo = buildFirestoreErrorInfo(error, operationType, path);
     console.error('Firestore Error: ', JSON.stringify(errInfo));
     callbacks.onError?.(error, path);
   };
 
-  const userPath = `users/${uid}`;
-  const unsubUser = onSnapshot(
-    doc(db, 'users', uid),
-    (snap) => {
-      if (snap.exists()) {
-        const d = snap.data();
-        if (typeof d.displayName === 'string') accountName = d.displayName;
-        if (typeof d.photoURL === 'string') accountPhoto = d.photoURL;
-        emitProfile();
-      }
-    },
-    (error) => reportSnapshotError(userPath, error)
-  );
+  let cancelled = false;
+  let unsubs: Array<() => void> = [];
 
-  const privatePath = `users/${uid}/private/profile`;
-  const unsubPrivate = onSnapshot(
+  const attachListeners = () => {
+    if (!db || cancelled) return;
+
+    const userPath = `users/${uid}`;
+    const unsubUser = onSnapshot(
+      doc(db, 'users', uid),
+      (snap) => {
+        if (snap.exists()) {
+          const d = snap.data();
+          if (typeof d.displayName === 'string') accountName = d.displayName;
+          if (typeof d.photoURL === 'string') accountPhoto = d.photoURL;
+          emitProfile();
+        }
+      },
+      (error) => reportSnapshotError(userPath, error)
+    );
+
+    const privatePath = `users/${uid}/private/profile`;
+    const unsubPrivate = onSnapshot(
     doc(db, 'users', uid, 'private', 'profile'),
     (snap) => {
       if (snap.exists()) {
@@ -551,12 +579,22 @@ export function subscribeCustomerData(
       callbacks.onBookings(list);
     },
     (error) => reportSnapshotError(bookingsPath, error, OperationType.LIST)
-  );
+    );
+
+    unsubs = [unsubUser, unsubPrivate, unsubOrders, unsubBookings];
+  };
+
+  void ensureFirestoreReachable().then((reachable) => {
+    if (reachable && !cancelled) {
+      attachListeners();
+    }
+  });
 
   return () => {
-    unsubUser();
-    unsubPrivate();
-    unsubOrders();
-    unsubBookings();
+    cancelled = true;
+    for (const unsub of unsubs) {
+      unsub();
+    }
+    unsubs = [];
   };
 }

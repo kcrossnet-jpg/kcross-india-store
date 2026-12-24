@@ -1045,6 +1045,14 @@ export const BRANDS: BrandInfo[] = [
     specialty: 'Keratin protein hair building fibers, root touch-up sprays, colored thickeners, and precision applicators for fuller-looking hair',
     highlight: 'Hair Building Fibers, Fiber Hold Spray & Root Touch Up',
   },
+  {
+    id: 'kerrato',
+    name: 'Kerrato',
+    origin: 'India',
+    tier: 'Everyday Beauty',
+    specialty: '100% plant-derived, chemical-free hair building fibres formulated for instant density, scalp coverage, and sweat-resistant wear',
+    highlight: 'Hair Fibres in Natural Black, Dark, Medium & Light Brown',
+  },
 ];
 
 const CORE_PRODUCTS: Product[] = [
@@ -94176,7 +94184,345 @@ export const TOPPIK_IMPORT_PRODUCTS: Product[] = [
   }
 ];
 
-export const PRODUCTS: Product[] = [...CORE_PRODUCTS, ...ALAN_TRUMAN_PRODUCTS, ...LOREAL_PRO_PRODUCTS, ...WELLA_PRO_PRODUCTS, ...MOM_BABY_IMPORT_PRODUCTS, ...TIGI_BED_HEAD_PRODUCTS, ...CERAVE_IMPORT_PRODUCTS, ...SALLY_HANSEN_PRODUCTS, ...BIOTOP_PRODUCTS, ...JIMMY_CHOO_IMPORT_PRODUCTS, ...SUGAR_COSMETICS_PRODUCTS, ...LATTAFA_PRODUCTS, ...FRENCH_AVENUE_PRODUCTS, ...KERASTASE_PRODUCTS, ...WAHL_PRODUCTS, ...SCHWARZKOPF_PRO_IMPORT_PRODUCTS, ...PRADA_IMPORT_PRODUCTS, ...LA_ROCHE_POSAY_IMPORT_PRODUCTS, ...MOROCCANOIL_PRODUCTS, ...CANTU_IMPORT_PRODUCTS, ...THE_ORDINARY_IMPORT_PRODUCTS, ...NARS_PRODUCTS, ...TARTE_PRODUCTS, ...NATASHA_DENONA_PRODUCTS, ...FENTY_BEAUTY_PRODUCTS, ...TOO_FACED_PRODUCTS, ...COLORBAR_IMPORT_PRODUCTS, ...BIGEN_IMPORT_PRODUCTS, ...CETAPHIL_IMPORT_PRODUCTS, ...AVEENO_IMPORT_PRODUCTS, ...CETAPHIL_BABY_IMPORT_PRODUCTS, ...SUAVE_KIDS_IMPORT_PRODUCTS, ...CHICCO_IMPORT_PRODUCTS, ...MANCERA_IMPORT_PRODUCTS, ...MEMO_PARIS_IMPORT_PRODUCTS, ...MONTALE_PARIS_IMPORT_PRODUCTS, ...CASAMORATI_IMPORT_PRODUCTS, ...BVLGARI_IMPORT_PRODUCTS, ...NASOMATTO_IMPORT_PRODUCTS, ...PARFUMS_DE_MARLY_IMPORT_PRODUCTS, ...XERJOFF_IMPORT_PRODUCTS, ...ETAT_LIBRE_DORANGE_IMPORT_PRODUCTS, ...ORTO_PARISI_IMPORT_PRODUCTS, ...NISHANE_IMPORT_PRODUCTS, ...NARCISO_RODRIGUEZ_SEPHORA_IMPORT_PRODUCTS, ...MOSCHINO_SEPHORA_IMPORT_PRODUCTS, ...GUCCI_PARCOS_IMPORT_PRODUCTS, ...RASASI_FRAGKART_IMPORT_PRODUCTS, ...TOPPIK_IMPORT_PRODUCTS];
+export const KERRATO_IMPORT_PRODUCTS: Product[] = [
+  {
+    "id": "bf-3120",
+    "slug": "kerrato-hair-fibres-natural-black-28-g",
+    "brand": "Kerrato",
+    "name": "Hair Fibres Natural Black (28 g)",
+    "subtitle": "28 g · Natural Black · Natural Hair Building Fibres",
+    "category": "hair",
+    "subCategory": "Styling",
+    "price": 1800,
+    "mrp": 2250,
+    "rating": 4.4,
+    "reviewCount": 92,
+    "inStock": true,
+    "tag": "Bestseller",
+    "visualForm": "shampoo",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218749340-natural_black-1.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218749340-natural_black-1.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218749340-natural_black-4.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218749340-natural_black-3.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218749340-natural_black-2.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218749340-natural_black-5.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218749340-natural_black-6.jpg"
+    ],
+    "surfaceTone": "#F4F8F5",
+    "accentTone": "#2D5A3D",
+    "description": "Get ready to transform your thinning hair with Kerrato Hair Fibres – the innovative solution that delivers stunning results without compromising on scalp safety. Our unique formula is 100% chemical-free, ensuring your hair and scalp stay healthy while enjoying fuller, thicker-looking hair in an instant.",
+    "howToUse": "Apply to completely dry, styled hair. Gently shake Kerrato Hair Fibres over thinning areas until the scalp is covered, then lightly pat to blend and lock naturally into place.",
+    "keyIngredients": [
+      "Natural Plant-Derived Fibres",
+      "Chemical-Free Formula",
+      "Sweat & Wind Resistant"
+    ],
+    "variants": [
+      {
+        "label": "28 g · Natural Black",
+        "price": 1800,
+        "mrp": 2250,
+        "swatchHex": "#1B1B1D"
+      }
+    ]
+  },
+  {
+    "id": "bf-3121",
+    "slug": "kerrato-hair-fibres-dark-brown-28-g",
+    "brand": "Kerrato",
+    "name": "Hair Fibres Dark Brown (28 g)",
+    "subtitle": "28 g · Dark Brown · Natural Hair Building Fibres",
+    "category": "hair",
+    "subCategory": "Styling",
+    "price": 1912,
+    "mrp": 2250,
+    "rating": 4.7,
+    "reviewCount": 133,
+    "inStock": true,
+    "tag": "Bestseller",
+    "visualForm": "shampoo",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/9/3/9366993699333-1.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/9/3/9366993699333-1.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/9/3/9366993699333-8.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/9/3/9366993699333-4.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/9/3/9366993699333-3.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/9/3/9366993699333-2.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/9/3/9366993699333-5.jpg"
+    ],
+    "surfaceTone": "#F4F8F5",
+    "accentTone": "#2D5A3D",
+    "description": "Get ready to transform your thinning hair with Kerrato Hair Fibres – the innovative solution that delivers stunning results without compromising on scalp safety. Our unique formula is 100% chemical-free, ensuring your hair and scalp stay healthy while enjoying fuller, thicker-looking hair in an instant.",
+    "howToUse": "Apply to completely dry, styled hair. Gently shake Kerrato Hair Fibres over thinning areas until the scalp is covered, then lightly pat to blend and lock naturally into place.",
+    "keyIngredients": [
+      "Natural Plant-Derived Fibres",
+      "Chemical-Free Formula",
+      "Sweat & Wind Resistant"
+    ],
+    "variants": [
+      {
+        "label": "28 g · Dark Brown",
+        "price": 1912,
+        "mrp": 2250,
+        "swatchHex": "#3A261A"
+      }
+    ]
+  },
+  {
+    "id": "bf-3122",
+    "slug": "kerrato-hair-fibres-medium-brown-28-g",
+    "brand": "Kerrato",
+    "name": "Hair Fibres Medium Brown (28 g)",
+    "subtitle": "28 g · Medium Brown · Natural Hair Building Fibres",
+    "category": "hair",
+    "subCategory": "Styling",
+    "price": 1800,
+    "mrp": 2250,
+    "rating": 4.5,
+    "reviewCount": 174,
+    "inStock": true,
+    "tag": "Bestseller",
+    "visualForm": "shampoo",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218749340-medium_brown-1.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218749340-medium_brown-1.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218749340-medium_brown-4.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218749340-medium_brown-3.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218749340-medium_brown-2.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218749340-medium_brown-5.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218749340-medium_brown-6.jpg"
+    ],
+    "surfaceTone": "#F4F8F5",
+    "accentTone": "#2D5A3D",
+    "description": "Get ready to transform your thinning hair with Kerrato Hair Fibres – the innovative solution that delivers stunning results without compromising on scalp safety. Our unique formula is 100% chemical-free, ensuring your hair and scalp stay healthy while enjoying fuller, thicker-looking hair in an instant.",
+    "howToUse": "Apply to completely dry, styled hair. Gently shake Kerrato Hair Fibres over thinning areas until the scalp is covered, then lightly pat to blend and lock naturally into place.",
+    "keyIngredients": [
+      "Natural Plant-Derived Fibres",
+      "Chemical-Free Formula",
+      "Sweat & Wind Resistant"
+    ],
+    "variants": [
+      {
+        "label": "28 g · Medium Brown",
+        "price": 1800,
+        "mrp": 2250,
+        "swatchHex": "#5C3D28"
+      }
+    ]
+  },
+  {
+    "id": "bf-3123",
+    "slug": "kerrato-hair-fibres-light-brown-28-g",
+    "brand": "Kerrato",
+    "name": "Hair Fibres Light Brown (28 g)",
+    "subtitle": "28 g · Light Brown · Natural Hair Building Fibres",
+    "category": "hair",
+    "subCategory": "Styling",
+    "price": 1800,
+    "mrp": 2250,
+    "rating": 4.8,
+    "reviewCount": 215,
+    "inStock": true,
+    "tag": "Bestseller",
+    "visualForm": "shampoo",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218749340-_light_brown-1.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218749340-_light_brown-1.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218749340-_light_brown-4.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218749340-_light_brown-3.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218749340-light_brown-6.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218749340-_light_brown-5.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218749340-_light_brown-2.jpg"
+    ],
+    "surfaceTone": "#F4F8F5",
+    "accentTone": "#2D5A3D",
+    "description": "Get ready to transform your thinning hair with Kerrato Hair Fibres – the innovative solution that delivers stunning results without compromising on scalp safety. Our unique formula is 100% chemical-free, ensuring your hair and scalp stay healthy while enjoying fuller, thicker-looking hair in an instant.",
+    "howToUse": "Apply to completely dry, styled hair. Gently shake Kerrato Hair Fibres over thinning areas until the scalp is covered, then lightly pat to blend and lock naturally into place.",
+    "keyIngredients": [
+      "Natural Plant-Derived Fibres",
+      "Chemical-Free Formula",
+      "Sweat & Wind Resistant"
+    ],
+    "variants": [
+      {
+        "label": "28 g · Light Brown",
+        "price": 1800,
+        "mrp": 2250,
+        "swatchHex": "#8B6342"
+      }
+    ]
+  },
+  {
+    "id": "bf-3124",
+    "slug": "kerrato-hair-fibres-natural-black-11-5-g",
+    "brand": "Kerrato",
+    "name": "Hair Fibres Natural Black (11.5 g)",
+    "subtitle": "11.5 g · Natural Black · Natural Hair Building Fibres",
+    "category": "hair",
+    "subCategory": "Styling",
+    "price": 800,
+    "mrp": 999,
+    "rating": 4.6,
+    "reviewCount": 256,
+    "inStock": true,
+    "tag": "Weekly Deal",
+    "visualForm": "shampoo",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218896426-natural_black-1.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218896426-natural_black-1.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218896426-natural_black-3.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218896426-natural_black-6.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218896426-natural_black-5.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218896426-natural_black-4.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218896426-natural_black-7.jpg"
+    ],
+    "surfaceTone": "#F4F8F5",
+    "accentTone": "#2D5A3D",
+    "description": "Get ready to transform your thinning hair with Kerrato Hair Fibres – the innovative solution that delivers stunning results without compromising on scalp safety. Our unique formula is 100% chemical-free, ensuring your hair and scalp stay healthy while enjoying fuller, thicker-looking hair in an instant.",
+    "howToUse": "Apply to completely dry, styled hair. Gently shake Kerrato Hair Fibres over thinning areas until the scalp is covered, then lightly pat to blend and lock naturally into place.",
+    "keyIngredients": [
+      "Natural Plant-Derived Fibres",
+      "Chemical-Free Formula",
+      "Sweat & Wind Resistant"
+    ],
+    "variants": [
+      {
+        "label": "11.5 g · Natural Black",
+        "price": 800,
+        "mrp": 999,
+        "swatchHex": "#1B1B1D"
+      }
+    ]
+  },
+  {
+    "id": "bf-3125",
+    "slug": "kerrato-hair-fibres-dark-brown-11-5-g",
+    "brand": "Kerrato",
+    "name": "Hair Fibres Dark Brown (11.5 g)",
+    "subtitle": "11.5 g · Dark Brown · Natural Hair Building Fibres",
+    "category": "hair",
+    "subCategory": "Styling",
+    "price": 850,
+    "mrp": 999,
+    "rating": 4.4,
+    "reviewCount": 297,
+    "inStock": true,
+    "tag": "Weekly Deal",
+    "visualForm": "shampoo",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/9/3/9366993699999-1.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/9/3/9366993699999-1.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/9/3/9366993699999-10.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/9/3/9366993699999-3.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/9/3/9366993699999-2.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/9/3/9366993699999-9.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/9/3/9366993699999-8.jpg"
+    ],
+    "surfaceTone": "#F4F8F5",
+    "accentTone": "#2D5A3D",
+    "description": "Get ready to transform your thinning hair with Kerrato Hair Fibres – the innovative solution that delivers stunning results without compromising on scalp safety. Our unique formula is 100% chemical-free, ensuring your hair and scalp stay healthy while enjoying fuller, thicker-looking hair in an instant.",
+    "howToUse": "Apply to completely dry, styled hair. Gently shake Kerrato Hair Fibres over thinning areas until the scalp is covered, then lightly pat to blend and lock naturally into place.",
+    "keyIngredients": [
+      "Natural Plant-Derived Fibres",
+      "Chemical-Free Formula",
+      "Sweat & Wind Resistant"
+    ],
+    "variants": [
+      {
+        "label": "11.5 g · Dark Brown",
+        "price": 850,
+        "mrp": 999,
+        "swatchHex": "#3A261A"
+      }
+    ]
+  },
+  {
+    "id": "bf-3126",
+    "slug": "kerrato-hair-fibres-medium-brown-11-5-g",
+    "brand": "Kerrato",
+    "name": "Hair Fibres Medium Brown (11.5 g)",
+    "subtitle": "11.5 g · Medium Brown · Natural Hair Building Fibres",
+    "category": "hair",
+    "subCategory": "Styling",
+    "price": 800,
+    "mrp": 999,
+    "rating": 4.7,
+    "reviewCount": 98,
+    "inStock": true,
+    "tag": "Weekly Deal",
+    "visualForm": "shampoo",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/4/7/47091648-62ec-48e4-b92c-1c142832aab31729183187826-kerrato-hair-fibres-natural-hair-building-fibers-for-thin-ha-1.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/4/7/47091648-62ec-48e4-b92c-1c142832aab31729183187826-kerrato-hair-fibres-natural-hair-building-fibers-for-thin-ha-1.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/d/6/d61d4ab4-7730-4c0b-8b4f-e02cb437fbb31729183187771-kerrato-hair-fibres-natural-hair-building-fibers-for-thin-ha-3.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/8/3/8307b3b8-c3a2-4a48-84e0-73bd8eaa84681729183187743-kerrato-hair-fibres-natural-hair-building-fibers-for-thin-ha-4.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/7/0724a7f8-0dc0-4713-a85a-43f4db57c7a91729183187716-kerrato-hair-fibres-natural-hair-building-fibers-for-thin-ha-5.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/f/0/f0ab4c3e-c081-4729-9989-1f3332b2f8741729183187690-kerrato-hair-fibres-natural-hair-building-fibers-for-thin-ha-6.jpg"
+    ],
+    "surfaceTone": "#F4F8F5",
+    "accentTone": "#2D5A3D",
+    "description": "Get ready to transform your thinning hair with Kerrato Hair Fibres – the innovative solution that delivers stunning results without compromising on scalp safety. Our unique formula is 100% chemical-free, ensuring your hair and scalp stay healthy while enjoying fuller, thicker-looking hair in an instant.",
+    "howToUse": "Apply to completely dry, styled hair. Gently shake Kerrato Hair Fibres over thinning areas until the scalp is covered, then lightly pat to blend and lock naturally into place.",
+    "keyIngredients": [
+      "Natural Plant-Derived Fibres",
+      "Chemical-Free Formula",
+      "Sweat & Wind Resistant"
+    ],
+    "variants": [
+      {
+        "label": "11.5 g · Medium Brown",
+        "price": 800,
+        "mrp": 999,
+        "swatchHex": "#5C3D28"
+      }
+    ]
+  },
+  {
+    "id": "bf-3127",
+    "slug": "kerrato-hair-fibres-light-brown-11-5-g",
+    "brand": "Kerrato",
+    "name": "Hair Fibres Light Brown (11.5 g)",
+    "subtitle": "11.5 g · Light Brown · Natural Hair Building Fibres",
+    "category": "hair",
+    "subCategory": "Styling",
+    "price": 800,
+    "mrp": 999,
+    "rating": 4.5,
+    "reviewCount": 139,
+    "inStock": true,
+    "tag": "Weekly Deal",
+    "visualForm": "shampoo",
+    "imageUrl": "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218896426-light_brown-1.jpg",
+    "galleryImages": [
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218896426-light_brown-1.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218896426-light_brown-2.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218896426-light_brown-9.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218896426-light_brown-8.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218896426-light_brown-7.jpg",
+      "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218896426-light_brown-6.jpg"
+    ],
+    "surfaceTone": "#F4F8F5",
+    "accentTone": "#2D5A3D",
+    "description": "Get ready to transform your thinning hair with Kerrato Hair Fibres – the innovative solution that delivers stunning results without compromising on scalp safety. Our unique formula is 100% chemical-free, ensuring your hair and scalp stay healthy while enjoying fuller, thicker-looking hair in an instant.",
+    "howToUse": "Apply to completely dry, styled hair. Gently shake Kerrato Hair Fibres over thinning areas until the scalp is covered, then lightly pat to blend and lock naturally into place.",
+    "keyIngredients": [
+      "Natural Plant-Derived Fibres",
+      "Chemical-Free Formula",
+      "Sweat & Wind Resistant"
+    ],
+    "variants": [
+      {
+        "label": "11.5 g · Light Brown",
+        "price": 800,
+        "mrp": 999,
+        "swatchHex": "#8B6342"
+      }
+    ]
+  }
+];
+
+export const PRODUCTS: Product[] = [...CORE_PRODUCTS, ...ALAN_TRUMAN_PRODUCTS, ...LOREAL_PRO_PRODUCTS, ...WELLA_PRO_PRODUCTS, ...MOM_BABY_IMPORT_PRODUCTS, ...TIGI_BED_HEAD_PRODUCTS, ...CERAVE_IMPORT_PRODUCTS, ...SALLY_HANSEN_PRODUCTS, ...BIOTOP_PRODUCTS, ...JIMMY_CHOO_IMPORT_PRODUCTS, ...SUGAR_COSMETICS_PRODUCTS, ...LATTAFA_PRODUCTS, ...FRENCH_AVENUE_PRODUCTS, ...KERASTASE_PRODUCTS, ...WAHL_PRODUCTS, ...SCHWARZKOPF_PRO_IMPORT_PRODUCTS, ...PRADA_IMPORT_PRODUCTS, ...LA_ROCHE_POSAY_IMPORT_PRODUCTS, ...MOROCCANOIL_PRODUCTS, ...CANTU_IMPORT_PRODUCTS, ...THE_ORDINARY_IMPORT_PRODUCTS, ...NARS_PRODUCTS, ...TARTE_PRODUCTS, ...NATASHA_DENONA_PRODUCTS, ...FENTY_BEAUTY_PRODUCTS, ...TOO_FACED_PRODUCTS, ...COLORBAR_IMPORT_PRODUCTS, ...BIGEN_IMPORT_PRODUCTS, ...CETAPHIL_IMPORT_PRODUCTS, ...AVEENO_IMPORT_PRODUCTS, ...CETAPHIL_BABY_IMPORT_PRODUCTS, ...SUAVE_KIDS_IMPORT_PRODUCTS, ...CHICCO_IMPORT_PRODUCTS, ...MANCERA_IMPORT_PRODUCTS, ...MEMO_PARIS_IMPORT_PRODUCTS, ...MONTALE_PARIS_IMPORT_PRODUCTS, ...CASAMORATI_IMPORT_PRODUCTS, ...BVLGARI_IMPORT_PRODUCTS, ...NASOMATTO_IMPORT_PRODUCTS, ...PARFUMS_DE_MARLY_IMPORT_PRODUCTS, ...XERJOFF_IMPORT_PRODUCTS, ...ETAT_LIBRE_DORANGE_IMPORT_PRODUCTS, ...ORTO_PARISI_IMPORT_PRODUCTS, ...NISHANE_IMPORT_PRODUCTS, ...NARCISO_RODRIGUEZ_SEPHORA_IMPORT_PRODUCTS, ...MOSCHINO_SEPHORA_IMPORT_PRODUCTS, ...GUCCI_PARCOS_IMPORT_PRODUCTS, ...RASASI_FRAGKART_IMPORT_PRODUCTS, ...TOPPIK_IMPORT_PRODUCTS, ...KERRATO_IMPORT_PRODUCTS];
 export const STORES: StoreLocation[] = [
   {
     id: 'store-bandra',

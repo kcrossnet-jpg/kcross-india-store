@@ -1,7 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PRODUCTS, SEEDED_ORDERS } from '../data/catalog';
-import { mapEnvToRawFirebaseConfig, resolveFirebaseConfig } from './firebaseConfig';
+import {
+  isFirestoreConnectivityError,
+  mapEnvToRawFirebaseConfig,
+  resolveFirebaseConfig,
+} from './firebaseConfig';
 import {
   buildProductPath,
   buildRelatedProducts,
@@ -404,7 +408,7 @@ test('every brand on Brands page and every product brand has a registered logo s
   const { BRANDS, PRODUCTS } = await import('../data/catalog');
   const { BRAND_LOGO_REGISTRY, getBrandLogoMeta } = await import('./brandLogos');
 
-  assert.equal(BRANDS.length, 123);
+  assert.equal(BRANDS.length, 124);
   for (const brand of BRANDS) {
     assert.ok(
       BRAND_LOGO_REGISTRY[brand.id],
@@ -507,7 +511,7 @@ test('all 15 + 50 imported fragrance products from CSV exist in Fragrance depart
     'Gift Sets',
   ]);
   const fragranceProducts = filterProducts(PRODUCTS, { category: 'fragrance' });
-  assert.equal(PRODUCTS.length, 2759);
+  assert.equal(PRODUCTS.length, 2767);
   assert.equal(fragranceProducts.length, 1170);
 
   for (const handle of [...batch1Handles, ...batch2Handles]) {
@@ -4582,7 +4586,7 @@ test('removed fragrance imports stay absent while Narciso Rodriguez (20), Moschi
     assert.equal(resolveBrandAutoDepartment(PRODUCTS, brand), 'fragrance');
   }
 
-  assert.equal(PRODUCTS.length, 2759);
+  assert.equal(PRODUCTS.length, 2767);
   assert.equal(new Set(PRODUCTS.map((p) => p.id)).size, PRODUCTS.length);
   assert.equal(new Set(PRODUCTS.map((p) => p.slug)).size, PRODUCTS.length);
 });
@@ -4710,3 +4714,77 @@ test('Toppik Hair catalog import adds 21 products with live media, logo registry
     assert.ok(resolveProductFromPathname(PRODUCTS, buildProductPath(item.slug)), `Route failed for ${item.slug}`);
   }
 });
+
+test('Kerrato Hair catalog import adds 8 deduplicated products with live media, logo registry, and auto-selected hair department', async () => {
+  const { BRANDS, KERRATO_IMPORT_PRODUCTS } = await import('../data/catalog');
+  const { BRAND_LOGO_REGISTRY } = await import('./brandLogos');
+  const { resolveBrandAutoDepartment } = await import('./storeLogic');
+
+  assert.equal(KERRATO_IMPORT_PRODUCTS.length, 8);
+
+  const brandEntry = BRANDS.find((b) => b.id === 'kerrato');
+  assert.ok(brandEntry, 'Missing Kerrato entry in BRANDS');
+  assert.equal(brandEntry.name, 'Kerrato');
+
+  const logoEntry = BRAND_LOGO_REGISTRY.kerrato;
+  assert.ok(logoEntry, 'Missing kerrato entry in BRAND_LOGO_REGISTRY');
+  assert.equal(logoEntry.logoUrl, '/assets/brand-logos/kerrato.svg');
+  assert.ok(logoEntry.showcaseImageUrl.startsWith('https://media.beautiful.in/'));
+
+  const kerratoProducts = filterProducts(PRODUCTS, { category: 'all', brand: 'Kerrato' });
+  assert.equal(kerratoProducts.length, 8);
+  assert.equal(resolveBrandAutoDepartment(PRODUCTS, 'Kerrato'), 'hair');
+
+  const ids = new Set<string>();
+  const slugs = new Set<string>();
+  for (const item of kerratoProducts) {
+    assert.equal(item.brand, 'Kerrato');
+    assert.equal(item.category, 'hair');
+    assert.equal(item.subCategory, 'Styling');
+    assert.ok(item.price > 0, `Invalid price on ${item.slug}`);
+    assert.ok(item.mrp !== null && item.mrp > item.price, `Expected MRP > price on ${item.slug}`);
+    assert.ok(item.imageUrl?.startsWith('https://media.beautiful.in/'), `Expected live imageUrl on ${item.slug}`);
+    assert.ok((item.galleryImages?.length ?? 0) >= 5, `Expected galleryImages on ${item.slug}`);
+    assert.ok(
+      !/<|>|&[a-z]+;/i.test(`${item.name} ${item.description} ${item.howToUse}`),
+      `Found raw HTML artifact on ${item.slug}`
+    );
+    assert.ok(!ids.has(item.id), `Duplicate id ${item.id}`);
+    assert.ok(!slugs.has(item.slug), `Duplicate slug ${item.slug}`);
+    ids.add(item.id);
+    slugs.add(item.slug);
+    assert.ok(resolveProductFromPathname(PRODUCTS, buildProductPath(item.slug)), `Route failed for ${item.slug}`);
+  }
+});
+
+test('isFirestoreConnectivityError classifies offline, unavailable, and missing-database errors without suppressing permission denials', () => {
+  assert.equal(
+    isFirestoreConnectivityError(new Error('Failed to get document because the client is offline.')),
+    true
+  );
+  assert.equal(
+    isFirestoreConnectivityError({ code: 'unavailable', message: 'Network error' }),
+    true
+  );
+  assert.equal(
+    isFirestoreConnectivityError({ code: 'not-found', message: 'The database (default) does not exist' }),
+    true
+  );
+  assert.equal(
+    isFirestoreConnectivityError({ code: 'failed-precondition', message: 'Database unavailable' }),
+    true
+  );
+  assert.equal(
+    isFirestoreConnectivityError(new Error('Could not reach Cloud Firestore backend.')),
+    true
+  );
+  assert.equal(
+    isFirestoreConnectivityError({ code: 'permission-denied', message: 'Missing or insufficient permissions.' }),
+    false
+  );
+  assert.equal(
+    isFirestoreConnectivityError({ code: 'invalid-argument', message: 'Bad field value' }),
+    false
+  );
+});
+
