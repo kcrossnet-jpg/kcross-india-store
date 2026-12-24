@@ -116,23 +116,40 @@ export function handleFirestoreError(
   throw new Error(JSON.stringify(errInfo));
 }
 
-async function testConnection() {
-  if (!dbInstance) return;
-  try {
-    await getDocFromServer(doc(dbInstance, 'test', 'connection'));
-  } catch (error) {
-    const code =
-      error && typeof error === 'object' && 'code' in error
-        ? String((error as { code?: unknown }).code)
-        : '';
-    // Default-deny Firestore rules return permission-denied / unauthenticated, confirming DB is reachable.
-    if (code === 'permission-denied' || code === 'unauthenticated' || code === 'unavailable') {
-      return;
+let reachabilityPromise: Promise<boolean> | null = null;
+let loggedUnavailableWarning = false;
+
+export function ensureFirestoreReachable(): Promise<boolean> {
+  if (!dbInstance) return Promise.resolve(false);
+  if (reachabilityPromise) return reachabilityPromise;
+
+  const activeDb = dbInstance;
+  reachabilityPromise = (async () => {
+    try {
+      await getDocFromServer(doc(activeDb, 'test', 'connection'));
+      return true;
+    } catch (error) {
+      const code =
+        error && typeof error === 'object' && 'code' in error
+          ? String((error as { code?: unknown }).code).toLowerCase()
+          : '';
+      // Default-deny Firestore rules return permission-denied / unauthenticated, confirming DB is reachable.
+      if (code === 'permission-denied' || code === 'unauthenticated') {
+        return true;
+      }
+      if (!loggedUnavailableWarning) {
+        loggedUnavailableWarning = true;
+        if (code === 'not-found') {
+          console.warn('Firestore database is not provisioned or database ID is incorrect; continuing in local mode.');
+        } else {
+          console.warn('Firestore backend is currently unreachable; continuing in local mode.');
+        }
+      }
+      return false;
     }
-    if (code === 'not-found') {
-      console.error('Please check your Firebase Firestore database ID.');
-    }
-  }
+  })();
+
+  return reachabilityPromise;
 }
 
-void testConnection();
+void ensureFirestoreReachable();

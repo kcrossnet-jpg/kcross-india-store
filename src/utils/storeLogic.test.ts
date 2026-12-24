@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PRODUCTS, SEEDED_ORDERS } from '../data/catalog';
-import { mapEnvToRawFirebaseConfig, resolveFirebaseConfig } from './firebaseConfig';
+import { isFirestoreConnectivityError, mapEnvToRawFirebaseConfig, resolveFirebaseConfig } from './firebaseConfig';
 import {
   buildProductPath,
   buildRelatedProducts,
@@ -4751,4 +4751,35 @@ test('Kerrato Hair catalog import adds 8 deduplicated products with live media, 
     slugs.add(item.slug);
     assert.ok(resolveProductFromPathname(PRODUCTS, buildProductPath(item.slug)), `Route failed for ${item.slug}`);
   }
+});
+
+test('isFirestoreConnectivityError classifies offline, unavailable, and missing-database errors without suppressing permission denials', () => {
+  assert.equal(
+    isFirestoreConnectivityError(new Error('Failed to get document because the client is offline.')),
+    true
+  );
+  assert.equal(
+    isFirestoreConnectivityError({ code: 'unavailable', message: 'Network error' }),
+    true
+  );
+  assert.equal(
+    isFirestoreConnectivityError({ code: 'not-found', message: 'The database (default) does not exist' }),
+    true
+  );
+  assert.equal(
+    isFirestoreConnectivityError({ code: 'failed-precondition', message: 'Database unavailable' }),
+    true
+  );
+  assert.equal(
+    isFirestoreConnectivityError(new Error('Could not reach Cloud Firestore backend.')),
+    true
+  );
+  assert.equal(
+    isFirestoreConnectivityError({ code: 'permission-denied', message: 'Missing or insufficient permissions.' }),
+    false
+  );
+  assert.equal(
+    isFirestoreConnectivityError({ code: 'invalid-argument', message: 'Bad field value' }),
+    false
+  );
 });

@@ -153,3 +153,29 @@ export function resolveFirebaseConfig(
     measurementId,
   };
 }
+
+export function isFirestoreConnectivityError(error: unknown): boolean {
+  const code =
+    error && typeof error === 'object' && 'code' in error
+      ? String((error as { code?: unknown }).code).toLowerCase()
+      : '';
+  const message =
+    error instanceof Error
+      ? error.message
+      : error && typeof error === 'object' && 'message' in error
+        ? String((error as { message?: unknown }).message)
+        : String(error ?? '');
+
+  if (code === 'permission-denied' || code === 'unauthenticated' || code === 'invalid-argument') {
+    return false;
+  }
+
+  if (code === 'unavailable' || code === 'not-found' || code === 'failed-precondition') {
+    return true;
+  }
+
+  return /client is offline|could not reach cloud firestore|database .* does not exist|firestore .* not found/i.test(
+    message
+  );
+}
+
