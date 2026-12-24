@@ -208,6 +208,15 @@ export const BRAND_LOGO_REGISTRY: Record<string, BrandLogoMeta> = {
     logoUrl: "/assets/brand-logos/bvlgari.svg",
     showcaseImageUrl: "https://media2.bulgari.com/f_auto,q_auto:best,w_1200,h_1200,c_fill,b_rgb:fff/production/dw6f97dd1b/images/images/325537.png",
   },
+  armaf: {
+    id: "armaf",
+    primaryColor: "#1D1917",
+    accentColor: "#A16227",
+    surfaceColor: "#FAF6F0",
+    monogram: "AR",
+    logoUrl: "/assets/brand-logos/armaf.png",
+    showcaseImageUrl: "https://cdn.shopify.com/s/files/1/0559/7921/2972/products/CDNmilestone105ml-3.jpg?v=1624014745",
+  },
   azzaro: {
     id: "azzaro",
     primaryColor: "#1D1916",
@@ -1118,15 +1127,6 @@ export const BRAND_LOGO_REGISTRY: Record<string, BrandLogoMeta> = {
     monogram: "KE",
     logoUrl: "/assets/brand-logos/kerrato.svg",
     showcaseImageUrl: "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/7/4/7452218749340-natural_black-1.jpg",
-  },
-  lancome: {
-    id: "lancome",
-    primaryColor: "#1A1517",
-    accentColor: "#9E6F78",
-    surfaceColor: "#FAF4F5",
-    monogram: "LA",
-    logoUrl: "/assets/brand-logos/lancome.svg",
-    showcaseImageUrl: "https://media.beautiful.in/media/catalog/product/cache/b07bfd243f49c3db927550ca683ae845/0/0/001006142-1_optimised_2.jpg",
   },
 };
 

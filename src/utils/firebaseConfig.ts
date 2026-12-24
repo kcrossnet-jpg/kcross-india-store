@@ -153,26 +153,3 @@ export function resolveFirebaseConfig(
     measurementId,
   };
 }
-
-export function isFirestoreConnectivityError(error: unknown): boolean {
-  const code =
-    error && typeof error === 'object' && 'code' in error
-      ? String((error as { code?: unknown }).code).toLowerCase()
-      : '';
-  if (code === 'unavailable' || code === 'not-found' || code === 'failed-precondition') {
-    return true;
-  }
-  const message =
-    error instanceof Error
-      ? error.message
-      : error && typeof error === 'object' && 'message' in error
-        ? String((error as { message?: unknown }).message)
-        : String(error ?? '');
-  const lower = message.toLowerCase();
-  return (
-    lower.includes('client is offline') ||
-    lower.includes('does not exist') ||
-    lower.includes('could not reach cloud firestore backend')
-  );
-}
-

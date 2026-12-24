@@ -1,11 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PRODUCTS, SEEDED_ORDERS } from '../data/catalog';
-import {
-  isFirestoreConnectivityError,
-  mapEnvToRawFirebaseConfig,
-  resolveFirebaseConfig,
-} from './firebaseConfig';
+import { mapEnvToRawFirebaseConfig, resolveFirebaseConfig } from './firebaseConfig';
 import {
   buildProductPath,
   buildRelatedProducts,
@@ -489,6 +485,18 @@ test('all 15 + 50 imported fragrance products from CSV exist in Fragrance depart
     'bvlgari-aqva-pour-homme-edt-for-men-150ml',
     'bvlgari-blv-pour-homme-edt-for-men-100ml',
     'bvlgari-aqva-pour-homme-atlantiqve-edt-for-men-100ml',
+    'armaf-club-de-nuit-milestone-eau-de-parfum-for-women-105ml',
+    'the-pride-of-armaf-pour-homme-edp-for-men-100ml',
+    'the-pride-of-armaf-pour-femme-edp-for-women-100ml',
+    'armaf-shades-blue-eau-de-toilette-100ml',
+    'armaf-voyage-eau-de-parfum-for-men-100ml',
+    'armaf-voyage-bleu-eau-de-parfum-for-men-100ml',
+    'armaf-hunter-eau-de-parfum-for-men-100ml',
+    'armaf-vanity-femme-essence-eau-de-parfum-for-women-100ml',
+    'armaf-club-de-nuit-intense-eau-de-toilette-for-men-105ml',
+    'armaf-club-de-nuit-intense-eau-de-parfum-for-women-105ml',
+    'armaf-niche-bucephalus-x-eau-de-parfum-for-men-100ml',
+    'armaf-niche-bucephalus-ix-eau-de-parfum-for-men-100ml',
   ];
 
   const allowedSubCategories = new Set([
@@ -499,8 +507,8 @@ test('all 15 + 50 imported fragrance products from CSV exist in Fragrance depart
     'Gift Sets',
   ]);
   const fragranceProducts = filterProducts(PRODUCTS, { category: 'fragrance' });
-  assert.equal(PRODUCTS.length, 2766);
-  assert.equal(fragranceProducts.length, 1169);
+  assert.equal(PRODUCTS.length, 2767);
+  assert.equal(fragranceProducts.length, 1170);
 
   for (const handle of [...batch1Handles, ...batch2Handles]) {
     const product = PRODUCTS.find((p) => p.slug === handle);
@@ -2139,11 +2147,10 @@ test('all 13 explicitly requested fragrance products are removed while remaining
   // Remaining brand counts and registered brand entries stay accurate
   assert.equal(filterProducts(PRODUCTS, { category: 'all', brand: 'Creed' }).length, 3);
   assert.equal(filterProducts(PRODUCTS, { category: 'all', brand: 'Paco Rabanne' }).length, 6);
-  assert.equal(filterProducts(PRODUCTS, { category: 'all', brand: 'Armaf' }).length, 0);
-  assert.equal(BRANDS.some((b) => b.name.toLowerCase() === 'armaf' || b.id === 'armaf'), false);
+  assert.equal(filterProducts(PRODUCTS, { category: 'all', brand: 'Armaf' }).length, 12);
   assert.equal(filterProducts(PRODUCTS, { category: 'all', brand: 'Estee Lauder' }).length, 10);
   assert.equal(filterProducts(PRODUCTS, { category: 'all', brand: 'Ralph Lauren' }).length, 26);
-  for (const brandName of ['Creed', 'Paco Rabanne', 'Estee Lauder', 'Ralph Lauren']) {
+  for (const brandName of ['Creed', 'Paco Rabanne', 'Armaf', 'Estee Lauder', 'Ralph Lauren']) {
     assert.ok(BRANDS.some((b) => b.name === brandName), `Missing BRANDS entry for ${brandName}`);
   }
 });
@@ -4575,7 +4582,7 @@ test('removed fragrance imports stay absent while Narciso Rodriguez (20), Moschi
     assert.equal(resolveBrandAutoDepartment(PRODUCTS, brand), 'fragrance');
   }
 
-  assert.equal(PRODUCTS.length, 2766);
+  assert.equal(PRODUCTS.length, 2767);
   assert.equal(new Set(PRODUCTS.map((p) => p.id)).size, PRODUCTS.length);
   assert.equal(new Set(PRODUCTS.map((p) => p.slug)).size, PRODUCTS.length);
 });
@@ -4745,90 +4752,3 @@ test('Kerrato Hair catalog import adds 8 deduplicated products with live media, 
     assert.ok(resolveProductFromPathname(PRODUCTS, buildProductPath(item.slug)), `Route failed for ${item.slug}`);
   }
 });
-
-test('isFirestoreConnectivityError classifies offline, unavailable, and missing-database errors without suppressing permission denials', () => {
-  assert.equal(
-    isFirestoreConnectivityError(new Error('Failed to get document because the client is offline.')),
-    true
-  );
-  assert.equal(
-    isFirestoreConnectivityError({ code: 'unavailable', message: 'Network error' }),
-    true
-  );
-  assert.equal(
-    isFirestoreConnectivityError({ code: 'not-found', message: 'The database (default) does not exist' }),
-    true
-  );
-  assert.equal(
-    isFirestoreConnectivityError({ code: 'failed-precondition', message: 'Database unavailable' }),
-    true
-  );
-  assert.equal(
-    isFirestoreConnectivityError(new Error('Could not reach Cloud Firestore backend.')),
-    true
-  );
-  assert.equal(
-    isFirestoreConnectivityError({ code: 'permission-denied', message: 'Missing or insufficient permissions.' }),
-    false
-  );
-  assert.equal(
-    isFirestoreConnectivityError({ code: 'invalid-argument', message: 'Bad field value' }),
-    false
-  );
-});
-
-test('Lancôme Fragrance catalog import adds 11 products with live media, logo registry, and auto-selected fragrance department', async () => {
-  const { BRANDS, LANCOME_IMPORT_PRODUCTS } = await import('../data/catalog');
-  const { BRAND_LOGO_REGISTRY } = await import('./brandLogos');
-  const { resolveBrandAutoDepartment } = await import('./storeLogic');
-
-  assert.equal(LANCOME_IMPORT_PRODUCTS.length, 11);
-
-  const brandEntry = BRANDS.find((b) => b.id === 'lancome');
-  assert.ok(brandEntry, 'Missing Lancôme entry in BRANDS');
-  assert.equal(brandEntry.name, 'Lancôme');
-
-  const logoEntry = BRAND_LOGO_REGISTRY.lancome;
-  assert.ok(logoEntry, 'Missing lancome entry in BRAND_LOGO_REGISTRY');
-  assert.equal(logoEntry.logoUrl, '/assets/brand-logos/lancome.svg');
-  assert.ok(logoEntry.showcaseImageUrl.startsWith('https://media.beautiful.in/'));
-
-  const lancomeProducts = filterProducts(PRODUCTS, { category: 'all', brand: 'Lancôme' });
-  assert.equal(lancomeProducts.length, 11);
-  assert.equal(resolveBrandAutoDepartment(PRODUCTS, 'Lancôme'), 'fragrance');
-
-  const allowedFragranceSubs = new Set(['Eau de Parfum', 'Eau de Toilette']);
-  const ids = new Set<string>();
-  const slugs = new Set<string>();
-
-  for (const item of lancomeProducts) {
-    assert.equal(item.brand, 'Lancôme');
-    assert.equal(item.category, 'fragrance');
-    assert.ok(allowedFragranceSubs.has(item.subCategory), `Unexpected subCategory "${item.subCategory}" on ${item.slug}`);
-    assert.ok(item.price > 0, `Invalid price on ${item.slug}`);
-    if (item.mrp !== null) {
-      assert.ok(item.mrp > item.price, `Expected MRP > price when set on ${item.slug}`);
-    }
-    assert.ok(item.imageUrl?.startsWith('https://media.beautiful.in/'), `Expected live imageUrl on ${item.slug}`);
-    assert.ok((item.galleryImages?.length ?? 0) >= 1, `Expected galleryImages on ${item.slug}`);
-    assert.ok(
-      !/<|>|&[a-z]+;|Ã|ï»¿/i.test(`${item.name} ${item.description} ${item.howToUse}`),
-      `Found HTML or encoding artifact on ${item.slug}`
-    );
-    assert.ok(!ids.has(item.id), `Duplicate id ${item.id}`);
-    assert.ok(!slugs.has(item.slug), `Duplicate slug ${item.slug}`);
-    ids.add(item.id);
-    slugs.add(item.slug);
-    assert.ok(resolveProductFromPathname(PRODUCTS, buildProductPath(item.slug)), `Route failed for ${item.slug}`);
-  }
-});
-
-test('Armaf brand is completely removed from BRANDS, PRODUCTS, and BRAND_LOGO_REGISTRY', async () => {
-  const { BRANDS } = await import('../data/catalog');
-  const { BRAND_LOGO_REGISTRY } = await import('./brandLogos');
-
-  assert.equal(BRANDS.some((b) => b.id === 'armaf' || /armaf/i.test(b.name)), false);
-  assert.equal(PRODUCTS.some((p) => /armaf/i.test(p.brand) || /armaf/i.test(p.slug)), false);
-  assert.equal('armaf' in BRAND_LOGO_REGISTRY, false);
-});
-

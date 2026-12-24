@@ -116,40 +116,23 @@ export function handleFirestoreError(
   throw new Error(JSON.stringify(errInfo));
 }
 
-export { isFirestoreConnectivityError } from './utils/firebaseConfig';
-
-let firestoreReachablePromise: Promise<boolean> | null = null;
-let missingDbWarned = false;
-
-export function ensureFirestoreReachable(): Promise<boolean> {
-  if (!dbInstance) return Promise.resolve(false);
-  if (firestoreReachablePromise) return firestoreReachablePromise;
-
-  firestoreReachablePromise = (async () => {
-    try {
-      await getDocFromServer(doc(dbInstance, 'test', 'connection'));
-      return true;
-    } catch (error) {
-      const code =
-        error && typeof error === 'object' && 'code' in error
-          ? String((error as { code?: unknown }).code)
-          : '';
-      // Default-deny Firestore rules return permission-denied / unauthenticated, confirming DB exists and is reachable.
-      if (code === 'permission-denied' || code === 'unauthenticated') {
-        return true;
-      }
-      if (code === 'not-found' && !missingDbWarned) {
-        missingDbWarned = true;
-        console.warn(
-          `Firestore database "${firestoreDatabaseId || '(default)'}" was not found for project "${firebaseConfig.projectId}". Account data will stay synced locally until a Firestore database is created.`
-        );
-      }
-      return false;
+async function testConnection() {
+  if (!dbInstance) return;
+  try {
+    await getDocFromServer(doc(dbInstance, 'test', 'connection'));
+  } catch (error) {
+    const code =
+      error && typeof error === 'object' && 'code' in error
+        ? String((error as { code?: unknown }).code)
+        : '';
+    // Default-deny Firestore rules return permission-denied / unauthenticated, confirming DB is reachable.
+    if (code === 'permission-denied' || code === 'unauthenticated' || code === 'unavailable') {
+      return;
     }
-  })();
-
-  return firestoreReachablePromise;
+    if (code === 'not-found') {
+      console.error('Please check your Firebase Firestore database ID.');
+    }
+  }
 }
 
-void ensureFirestoreReachable();
-
+void testConnection();
