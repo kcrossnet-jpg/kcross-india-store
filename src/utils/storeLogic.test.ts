@@ -719,17 +719,18 @@ test('all 40 new products across Olaplex, Neutrogena, and Matrix Professional im
   assert.ok(soColorTubes.every((p) => Boolean(p.variants[0]?.swatchHex)));
 });
 
-test('social media links expose exact Facebook, Instagram, and WhatsApp links', async () => {
+test('social media links expose exact Facebook, Instagram, WhatsApp, and Pinterest links', async () => {
   const {
     buildWhatsAppUrl,
     FACEBOOK_URL,
     getSocialLinks,
     INSTAGRAM_URL,
+    PINTEREST_URL,
     STORE_MAILTO_URL,
   } = await import('./socialLinks');
 
   const links = getSocialLinks();
-  assert.equal(links.length, 3);
+  assert.equal(links.length, 4);
   assert.equal(links[0].id, 'facebook');
   assert.equal(links[0].href, FACEBOOK_URL);
   assert.equal(
@@ -744,6 +745,12 @@ test('social media links expose exact Facebook, Instagram, and WhatsApp links', 
   );
   assert.equal(links[2].id, 'whatsapp');
   assert.ok(links[2].href.startsWith('https://wa.me/'));
+  assert.equal(links[3].id, 'pinterest');
+  assert.equal(links[3].href, PINTEREST_URL);
+  assert.equal(
+    links[3].href,
+    'https://in.pinterest.com/kcross_india_store/_profile/'
+  );
   assert.equal(STORE_MAILTO_URL, 'mailto:kcross.net@gmail.com');
 
   assert.ok(buildWhatsAppUrl('91 98201 12345').startsWith('https://wa.me/919820112345'));

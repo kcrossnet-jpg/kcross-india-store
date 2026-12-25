@@ -34,6 +34,19 @@ function SocialBrandIcon({ id }: { id: SocialChannelLink['id'] }) {
     );
   }
 
+  if (id === 'pinterest') {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        className="h-4 w-4 shrink-0"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M12.02 2C6.5 2 2 6.48 2 12c0 4.24 2.65 7.86 6.39 9.29-.09-.78-.17-1.98.03-2.83.18-.77 1.18-5.01 1.18-5.01s-.3-.6-.3-1.49c0-1.4.81-2.44 1.82-2.44.86 0 1.27.64 1.27 1.42 0 .86-.55 2.15-.83 3.35-.24 1 .5 1.82 1.49 1.82 1.79 0 3.16-1.89 3.16-4.61 0-2.41-1.73-4.1-4.21-4.1-2.87 0-4.55 2.15-4.55 4.37 0 .87.33 1.8.75 2.3.08.1.09.19.07.29-.08.31-.25 1-.28 1.14-.04.19-.15.23-.34.14-1.26-.59-2.05-2.42-2.05-3.9 0-3.17 2.31-6.09 6.65-6.09 3.49 0 6.2 2.49 6.2 5.81 0 3.47-2.19 6.26-5.22 6.26-1.02 0-1.98-.53-2.31-1.15l-.63 2.39c-.23.88-.84 1.98-1.25 2.65.94.29 1.94.45 2.98.45 5.52 0 10-4.48 10-10S17.54 2 12.02 2Z" />
+      </svg>
+    );
+  }
+
   return (
     <svg
       viewBox="0 0 24 24"
@@ -50,6 +63,7 @@ const ACCENT_STYLES: Record<SocialChannelLink['id'], string> = {
   facebook: 'hover:border-[#1877F2] hover:bg-[#1877F2]/10 hover:text-[#1877F2]',
   instagram: 'hover:border-[#C13584] hover:bg-[#C13584]/10 hover:text-[#C13584]',
   whatsapp: 'hover:border-[#16A34A] hover:bg-[#16A34A]/10 hover:text-[#15803D]',
+  pinterest: 'hover:border-[#E60023] hover:bg-[#E60023]/10 hover:text-[#E60023]',
 };
 
 interface SocialMediaLinksProps {

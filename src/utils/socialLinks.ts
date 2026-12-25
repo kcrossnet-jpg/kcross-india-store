@@ -1,5 +1,5 @@
 export interface SocialChannelLink {
-  id: 'facebook' | 'instagram' | 'whatsapp';
+  id: 'facebook' | 'instagram' | 'whatsapp' | 'pinterest';
   label: string;
   ariaLabel: string;
   href: string;
@@ -14,6 +14,9 @@ export const FACEBOOK_URL =
 
 export const INSTAGRAM_URL =
   'https://www.instagram.com/kcrossindai.store?avpt=MTNuZm5rbXJxcnFrMw%3D%3D&utm_source=qr';
+
+export const PINTEREST_URL =
+  'https://in.pinterest.com/kcross_india_store/_profile/';
 
 const DEFAULT_WHATSAPP_SHARE_TEXT =
   'Hello kcross india store, I would like to connect regarding your beauty & studio offerings (https://kcrossindia.store).';
@@ -55,6 +58,13 @@ export function getSocialLinks(whatsappOverride?: unknown): SocialChannelLink[] 
       label: 'WhatsApp',
       ariaLabel: 'Connect with kcross india store on WhatsApp',
       href: buildWhatsAppUrl(whatsappOverride),
+      isExternal: true,
+    },
+    {
+      id: 'pinterest',
+      label: 'Pinterest',
+      ariaLabel: 'Follow kcross india store on Pinterest',
+      href: PINTEREST_URL,
       isExternal: true,
     },
   ];
