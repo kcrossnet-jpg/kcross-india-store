@@ -26,15 +26,21 @@ jobs:
       )
     runs-on: ubuntu-latest
     steps:
-      - name: Get branch expiration date (14 days from now)
-        run: echo "EXPIRES_AT=$(date -u --date '+14 days' +'%Y-%m-%dT%H:%M:%SZ')" >> "$GITHUB_ENV"
+      - name: Get branch expiration date (14 days from now) and safe branch name
+        env:
+          RAW_HEAD_REF: ${{ github.head_ref }}
+          PR_NUMBER: ${{ github.event.number }}
+        run: |
+          SAFE_REF="$(printf '%s' "$RAW_HEAD_REF" | tr -c 'A-Za-z0-9._-' '-' | sed 's/^-*//;s/-*$//' | cut -c1-48)"
+          echo "EXPIRES_AT=$(date -u --date '+14 days' +'%Y-%m-%dT%H:%M:%SZ')" >> "$GITHUB_ENV"
+          echo "SAFE_BRANCH_NAME=preview/pr-${PR_NUMBER}-${SAFE_REF:-branch}" >> "$GITHUB_ENV"
 
       - name: Create Neon Branch
         id: create_neon_branch
         uses: neondatabase/create-branch-action@v6
         with:
           project_id: ${{ vars.NEON_PROJECT_ID }}
-          branch_name: preview/pr-${{ github.event.number }}-${{ github.head_ref }}
+          branch_name: ${{ env.SAFE_BRANCH_NAME }}
           api_key: ${{ secrets.NEON_API_KEY }}
           expires_at: ${{ env.EXPIRES_AT }}
 
@@ -43,9 +49,17 @@ jobs:
     if: github.event_name == 'pull_request' && github.event.action == 'closed'
     runs-on: ubuntu-latest
     steps:
+      - name: Compute safe branch name
+        env:
+          RAW_HEAD_REF: ${{ github.head_ref }}
+          PR_NUMBER: ${{ github.event.number }}
+        run: |
+          SAFE_REF="$(printf '%s' "$RAW_HEAD_REF" | tr -c 'A-Za-z0-9._-' '-' | sed 's/^-*//;s/-*$//' | cut -c1-48)"
+          echo "SAFE_BRANCH_NAME=preview/pr-${PR_NUMBER}-${SAFE_REF:-branch}" >> "$GITHUB_ENV"
+
       - name: Delete Neon Branch
         uses: neondatabase/delete-branch-action@v3
         with:
           project_id: ${{ vars.NEON_PROJECT_ID }}
-          branch: preview/pr-${{ github.event.number }}-${{ github.head_ref }}
+          branch: ${{ env.SAFE_BRANCH_NAME }}
           api_key: ${{ secrets.NEON_API_KEY }}

@@ -16,6 +16,7 @@ import {
 import {
   extractGeminiPromptText,
   GEMINI_ACTIVE_TEXT_MODEL,
+  isSafeHttpsWebhookUrl,
   normalizeCommerceBackendOrdersUrl,
   sanitizeConfiguredApiKey,
 } from './src/utils/storeLogic.ts';
@@ -54,6 +55,7 @@ interface SandboxOrderEntry {
 }
 
 const SANDBOX_SIGNING_SECRET = crypto.randomBytes(32);
+const MAX_PENDING_SANDBOX_ORDERS = 500;
 const pendingSandboxOrders = new Map<string, SandboxOrderEntry>();
 
 function pruneExpiredSandboxOrders() {
@@ -63,6 +65,74 @@ function pruneExpiredSandboxOrders() {
       pendingSandboxOrders.delete(id);
     }
   }
+  while (pendingSandboxOrders.size >= MAX_PENDING_SANDBOX_ORDERS) {
+    const oldestKey = pendingSandboxOrders.keys().next().value;
+    if (!oldestKey) break;
+    pendingSandboxOrders.delete(oldestKey);
+  }
+}
+
+function stripHeaderNewlines(value: string): string {
+  return value.replace(/[\r\n]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+}
+
+function createRateLimiter(options: { windowMs: number; maxRequests: number }) {
+  const buckets = new Map<string, { count: number; resetAtMs: number }>();
+  return (req: Request, res: Response, next: NextFunction) => {
+    const now = Date.now();
+    if (buckets.size > 2000) {
+      for (const [key, bucket] of buckets.entries()) {
+        if (bucket.resetAtMs <= now) buckets.delete(key);
+      }
+    }
+    const clientIp = (
+      (typeof req.headers['x-forwarded-for'] === 'string'
+        ? req.headers['x-forwarded-for'].split(',')[0]
+        : '') ||
+      req.socket.remoteAddress ||
+      'unknown'
+    ).trim();
+    const existing = buckets.get(clientIp);
+    if (!existing || existing.resetAtMs <= now) {
+      buckets.set(clientIp, { count: 1, resetAtMs: now + options.windowMs });
+      next();
+      return;
+    }
+    existing.count += 1;
+    if (existing.count > options.maxRequests) {
+      const retryAfterSec = Math.max(1, Math.ceil((existing.resetAtMs - now) / 1000));
+      res.setHeader('Retry-After', String(retryAfterSec));
+      res.status(429).json({
+        ok: false,
+        error: 'Too many requests. Please wait a moment and try again.',
+      });
+      return;
+    }
+    next();
+  };
+}
+
+const ALLOWED_PAYMENT_METHODS = new Set(['UPI', 'Card', 'COD']);
+
+function sanitizeShippingAddress(raw: unknown): Record<string, string> | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const obj = raw as Record<string, unknown>;
+  const cleaned: Record<string, string> = {};
+  const fields: Array<[string, number]> = [
+    ['customerName', 120],
+    ['address', 300],
+    ['city', 80],
+    ['state', 80],
+    ['pinCode', 12],
+    ['phoneNumber', 24],
+    ['country', 60],
+  ];
+  for (const [key, maxLen] of fields) {
+    if (typeof obj[key] === 'string' && obj[key].trim()) {
+      cleaned[key] = stripHeaderNewlines(obj[key]).slice(0, maxLen);
+    }
+  }
+  return Object.keys(cleaned).length > 0 ? cleaned : null;
 }
 
 function timingSafeHexEqual(a: string, b: string): boolean {
@@ -101,36 +171,7 @@ const CLOUD_RUN_AI_STUDIO_ORIGIN_RE =
   /^https:\/\/ais-(?:dev|pre)-[a-z0-9-]+-\d+\.[a-z0-9-]+\.run\.app$/i;
 
 function isSafeHttpsEndpoint(rawUrl: string): boolean {
-  const trimmed = (rawUrl || '').trim();
-  if (!trimmed) return false;
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol !== 'https:') return false;
-    if (parsed.username || parsed.password) return false;
-    const host = parsed.hostname.replace(/^\[|\]$/g, '').toLowerCase();
-    if (
-      !host ||
-      host === 'localhost' ||
-      host === '127.0.0.1' ||
-      host === '0.0.0.0' ||
-      host === '::1' ||
-      host.startsWith('10.') ||
-      host.startsWith('192.168.') ||
-      host.startsWith('169.254.') ||
-      host.startsWith('fc00:') ||
-      host.startsWith('fd') ||
-      host.startsWith('fe80:') ||
-      host.endsWith('.local') ||
-      host.endsWith('.internal') ||
-      /^172\.(1[6-9]|2\d|3[0-1])\./.test(host) ||
-      /^100\.(6[4-9]|[7-9]\d|1[0-1]\d|12[0-7])\./.test(host)
-    ) {
-      return false;
-    }
-    return true;
-  } catch {
-    return false;
-  }
+  return isSafeHttpsWebhookUrl(rawUrl);
 }
 
 function isTrustedOrderNotifyOrigin(origin: string): boolean {
@@ -311,8 +352,13 @@ function buildEmailCopy(params: {
   itemsSummary: string;
   estimatedDelivery: string;
 }): { subject: string; previewText: string; textBody: string } {
-  const { orderNumber, stage, customerName, total, paymentMethod, itemsSummary, estimatedDelivery } =
-    params;
+  const orderNumber = stripHeaderNewlines(params.orderNumber).slice(0, 32);
+  const stage = params.stage;
+  const customerName = stripHeaderNewlines(params.customerName).slice(0, 120) || 'Customer';
+  const total = params.total;
+  const paymentMethod = stripHeaderNewlines(params.paymentMethod).slice(0, 16) || 'UPI';
+  const itemsSummary = stripHeaderNewlines(params.itemsSummary).slice(0, 600);
+  const estimatedDelivery = stripHeaderNewlines(params.estimatedDelivery).slice(0, 140);
   const formattedTotal = '₹' + Math.round(total).toLocaleString('en-IN');
 
   if (stage === 'Placed') {
@@ -468,36 +514,56 @@ let failedLiveAuthKeyId: string | null = null;
 async function startServer() {
   const app = express();
   app.disable('x-powered-by');
-  app.use((_req: Request, res: Response, next: NextFunction) => {
+  app.use((req: Request, res: Response, next: NextFunction) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
     res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+    res.setHeader('Content-Security-Policy', "object-src 'none'; base-uri 'self'");
+    if (process.env.NODE_ENV === 'production' || req.headers['x-forwarded-proto'] === 'https') {
+      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
     next();
   });
   app.use(express.json({ limit: '64kb' }));
+
+  const standardApiLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 30 });
+  const strictApiLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 15 });
 
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({ ok: true });
   });
 
   app.use(
-    ['/api/orders/notify', '/api/store-sync', '/api/commerce', '/api/gemini'],
+    ['/api/orders/notify', '/api/store-sync', '/api/commerce', '/api/gemini', '/api/payments'],
     (req: Request, res: Response, next: NextFunction) => {
       const origin = req.headers.origin;
-      if (typeof origin === 'string' && isTrustedOrderNotifyOrigin(origin)) {
+      const isTrusted = typeof origin === 'string' && isTrustedOrderNotifyOrigin(origin);
+      if (isTrusted && typeof origin === 'string') {
         res.setHeader('Access-Control-Allow-Origin', origin);
         res.setHeader('Vary', 'Origin');
         res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
         res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-API-Key');
       }
       if (req.method === 'OPTIONS') {
-        res.status(204).end();
+        res.status(isTrusted ? 204 : 403).end();
+        return;
+      }
+      if (req.method === 'POST' && typeof origin === 'string' && origin.trim() && !isTrusted) {
+        res.status(403).json({ ok: false, error: 'Origin is not permitted.' });
         return;
       }
       next();
     }
   );
+
+  app.post('/api/gemini/generate', standardApiLimiter);
+  app.post('/api/commerce/orders', standardApiLimiter);
+  app.post('/api/orders/notify', standardApiLimiter);
+  app.post('/api/payments/razorpay/order', standardApiLimiter);
+  app.post('/api/payments/razorpay/verify', standardApiLimiter);
+  app.post('/api/store-sync/import', strictApiLimiter);
+  app.use('/api/resend/suppressions', strictApiLimiter);
 
   app.get('/api/gemini/status', (_req: Request, res: Response) => {
     const apiKey = getConfiguredGeminiApiKey();
@@ -708,16 +774,24 @@ async function startServer() {
       currency: 'INR',
       status: 'new',
       paymentMethod:
-        typeof body.paymentMethod === 'string' ? body.paymentMethod.trim().slice(0, 24) : 'UPI',
+        typeof body.paymentMethod === 'string' && ALLOWED_PAYMENT_METHODS.has(body.paymentMethod.trim())
+          ? body.paymentMethod.trim()
+          : 'UPI',
       ...(typeof body.paymentRef === 'string' && body.paymentRef.trim()
-        ? { paymentRef: body.paymentRef.trim().slice(0, 80) }
+        ? { paymentRef: stripHeaderNewlines(body.paymentRef).slice(0, 80) }
         : {}),
       customerName:
-        typeof body.customerName === 'string' ? body.customerName.trim().slice(0, 120) : 'Customer',
-      email: typeof body.email === 'string' ? body.email.trim().slice(0, 160) : '',
-      ...(body.shippingAddress && typeof body.shippingAddress === 'object' && !Array.isArray(body.shippingAddress)
-        ? { shippingAddress: body.shippingAddress }
-        : {}),
+        typeof body.customerName === 'string'
+          ? stripHeaderNewlines(body.customerName).slice(0, 120)
+          : 'Customer',
+      email:
+        typeof body.email === 'string' && EMAIL_RE.test(body.email.trim())
+          ? stripHeaderNewlines(body.email).slice(0, 160)
+          : '',
+      ...(() => {
+        const safeAddr = sanitizeShippingAddress(body.shippingAddress);
+        return safeAddr ? { shippingAddress: safeAddr } : {};
+      })(),
       placedAt:
         typeof body.placedAt === 'string' && !Number.isNaN(Date.parse(body.placedAt))
           ? new Date(body.placedAt).toISOString()
@@ -802,17 +876,39 @@ async function startServer() {
     });
   });
 
-  app.get('/api/store-sync/connection', (_req: Request, res: Response) => {
+  app.get('/api/store-sync/connection', (req: Request, res: Response) => {
+    const configuredKey = getConfiguredSyncApiKey();
+    const suppliedKey = extractRequestApiKey(req);
+    const isAuthorized = Boolean(
+      configuredKey && suppliedKey && timingSafeHexEqual(suppliedKey, configuredKey)
+    );
     const targets = resolveOrderNotifyTargetUrls();
     res.json({
       ok: true,
       connection: {
-        ...storeSyncState.connection,
-        apiKeyConfigured: Boolean(getConfiguredSyncApiKey()),
+        storeName: storeSyncState.connection.storeName,
+        tagline: storeSyncState.connection.tagline,
+        domain: storeSyncState.connection.domain,
+        currency: storeSyncState.connection.currency,
+        webhookEnabled: storeSyncState.connection.webhookEnabled,
+        autoSyncStorefront: storeSyncState.connection.autoSyncStorefront,
+        lastSyncAt: storeSyncState.connection.lastSyncAt,
+        syncStatus: storeSyncState.connection.syncStatus,
+        apiKeyConfigured: Boolean(configuredKey),
+        ...(isAuthorized
+          ? {
+              backupBackendUrl: storeSyncState.connection.backupBackendUrl,
+              webhookUrl: storeSyncState.connection.webhookUrl,
+            }
+          : {}),
       },
       counts: storeSyncState.counts,
-      linkedTargets: targets,
-      webhookLogs: storeSyncState.webhookLogs,
+      ...(isAuthorized
+        ? {
+            linkedTargets: targets,
+            webhookLogs: storeSyncState.webhookLogs,
+          }
+        : {}),
     });
   });
 
@@ -1149,7 +1245,11 @@ async function startServer() {
     const signature = typeof body.razorpay_signature === 'string' ? body.razorpay_signature.trim() : '';
     const mode = body.mode === 'live' ? 'live' : 'sandbox';
 
-    if (!/^order_[A-Za-z0-9_-]+$/.test(orderId) || !/^pay_[A-Za-z0-9_-]+$/.test(paymentId) || !signature) {
+    if (
+      !/^order_[A-Za-z0-9_-]+$/.test(orderId) ||
+      !/^pay_[A-Za-z0-9_-]+$/.test(paymentId) ||
+      !/^[a-fA-F0-9]{16,128}$/.test(signature)
+    ) {
       res.status(400).json({ ok: false, verified: false, error: 'Invalid payment verification payload.' });
       return;
     }
@@ -1202,13 +1302,17 @@ async function startServer() {
     const status = typeof body.status === 'string' ? body.status.trim() : '';
     const recipientEmail = typeof body.recipientEmail === 'string' ? body.recipientEmail.trim().slice(0, 160) : '';
     const customerName = typeof body.customerName === 'string' ? body.customerName.trim().slice(0, 120) : 'Customer';
-    const paymentMethod = typeof body.paymentMethod === 'string' ? body.paymentMethod.trim().slice(0, 16) : 'UPI';
-    const itemsSummary = typeof body.itemsSummary === 'string' ? body.itemsSummary.trim().slice(0, 600) : 'Beauty Order Items';
+    const rawPaymentMethod = typeof body.paymentMethod === 'string' ? body.paymentMethod.trim() : 'UPI';
+    const paymentMethod = ALLOWED_PAYMENT_METHODS.has(rawPaymentMethod) ? rawPaymentMethod : 'UPI';
+    const itemsSummary = typeof body.itemsSummary === 'string' ? stripHeaderNewlines(body.itemsSummary).slice(0, 600) : 'Beauty Order Items';
     const estimatedDelivery =
       typeof body.estimatedDelivery === 'string'
-        ? body.estimatedDelivery.trim().slice(0, 140)
+        ? stripHeaderNewlines(body.estimatedDelivery).slice(0, 140)
         : '2–4 working days';
-    const total = typeof body.total === 'number' && Number.isFinite(body.total) && body.total >= 0 ? body.total : 0;
+    const total =
+      typeof body.total === 'number' && Number.isFinite(body.total) && body.total >= 0 && body.total <= 500000
+        ? body.total
+        : 0;
 
     if (!orderNumber || !/^[A-Z0-9-]+$/.test(orderNumber)) {
       res.status(400).json({ error: 'Valid orderNumber is required.' });
@@ -1544,6 +1648,10 @@ async function startServer() {
   });
 
   const httpServer = http.createServer(app);
+
+  app.all('/api/*', (_req: Request, res: Response) => {
+    res.status(404).json({ ok: false, error: 'API endpoint not found.' });
+  });
 
   if (process.env.NODE_ENV === 'production') {
     const distDir = path.resolve(import.meta.dirname, 'dist');

@@ -4818,3 +4818,18 @@ test('company and gift card page routes build and resolve cleanly', () => {
   assert.equal(resolveViewFromPathname('/unknown-route'), null);
   assert.equal(resolveViewFromPathname(''), null);
 });
+
+test('isSafeHttpsWebhookUrl blocks loopback ranges, IPv4-mapped IPv6, numeric IP obfuscation, and allows fd-prefixed domains', async () => {
+  const { isSafeHttpsWebhookUrl } = await import('./storeLogic');
+  assert.equal(isSafeHttpsWebhookUrl('https://127.0.0.2/hook'), false);
+  assert.equal(isSafeHttpsWebhookUrl('https://0.1.2.3/hook'), false);
+  assert.equal(isSafeHttpsWebhookUrl('https://[::]/hook'), false);
+  assert.equal(isSafeHttpsWebhookUrl('https://[::ffff:127.0.0.1]/hook'), false);
+  assert.equal(isSafeHttpsWebhookUrl('https://[::ffff:169.254.169.254]/hook'), false);
+  assert.equal(isSafeHttpsWebhookUrl('https://[fd12:3456:789a::1]/hook'), false);
+  assert.equal(isSafeHttpsWebhookUrl('https://[fe80::1]/hook'), false);
+  assert.equal(isSafeHttpsWebhookUrl('https://2130706433/hook'), false);
+  assert.equal(isSafeHttpsWebhookUrl('https://0x7f000001/hook'), false);
+  assert.equal(isSafeHttpsWebhookUrl('https://metadata.google.internal/computeMetadata/v1/'), false);
+  assert.equal(isSafeHttpsWebhookUrl('https://fd-store.example.com/api/orders/notify'), true);
+});

@@ -971,7 +971,7 @@ export const CustomerAuthView: React.FC<CustomerAuthViewProps> = ({
       {/* Header + Sign Out */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EFE3E3] pb-6">
         <div className="flex items-center gap-4 min-w-0">
-          {authUser.photoURL ? (
+          {authUser.photoURL && /^https:\/\//i.test(authUser.photoURL) ? (
             <img
               src={authUser.photoURL}
               alt={profile?.displayName || authUser.displayName || 'Customer avatar'}

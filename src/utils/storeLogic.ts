@@ -1550,19 +1550,23 @@ export function isSafeHttpsWebhookUrl(rawUrl: string): boolean {
     if (
       !host ||
       host === 'localhost' ||
-      host === '127.0.0.1' ||
-      host === '0.0.0.0' ||
+      host === '::' ||
       host === '::1' ||
+      host === 'metadata.google.internal' ||
+      host.endsWith('.local') ||
+      host.endsWith('.internal') ||
+      /^127\./.test(host) ||
+      /^0\./.test(host) ||
       host.startsWith('10.') ||
       host.startsWith('192.168.') ||
       host.startsWith('169.254.') ||
-      host.startsWith('fc00:') ||
-      host.startsWith('fd') ||
-      host.startsWith('fe80:') ||
-      host.endsWith('.local') ||
-      host.endsWith('.internal') ||
       /^172\.(1[6-9]|2\d|3[0-1])\./.test(host) ||
-      /^100\.(6[4-9]|[7-9]\d|1[0-1]\d|12[0-7])\./.test(host)
+      /^100\.(6[4-9]|[7-9]\d|1[0-1]\d|12[0-7])\./.test(host) ||
+      /^::ffff:/i.test(host) ||
+      /^f[cd][0-9a-f]{2}:/i.test(host) ||
+      /^fe[89ab][0-9a-f]:/i.test(host) ||
+      /^\d+$/.test(host) ||
+      /^0x[0-9a-f]+$/i.test(host)
     ) {
       return false;
     }
