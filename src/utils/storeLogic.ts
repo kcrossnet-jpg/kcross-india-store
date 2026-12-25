@@ -4,6 +4,7 @@ import {
   STANDARD_SHIPPING_FEE,
 } from '../data/catalog.ts';
 import type {
+  ActiveView,
   BrandInfo,
   CartItem,
   CategoryId,
@@ -2162,6 +2163,39 @@ export function resolveProductFromPathname(catalog: Product[], pathname: string)
   }
   if (!decodedSlug) return null;
   return catalog.find((p) => p.slug.toLowerCase() === decodedSlug) ?? null;
+}
+
+export type StaticPageView = Extract<
+  ActiveView,
+  'stores' | 'our-story' | 'ingredients' | 'gift-cards'
+>;
+
+export const STATIC_PAGE_PATHS: Record<StaticPageView, string> = {
+  stores: '/find-a-studio-store',
+  'our-story': '/our-story',
+  ingredients: '/ingredient-standards',
+  'gift-cards': '/gift-cards',
+};
+
+const PATH_TO_STATIC_VIEW = new Map<string, StaticPageView>(
+  (Object.entries(STATIC_PAGE_PATHS) as Array<[StaticPageView, string]>).map(([view, path]) => [
+    path.toLowerCase(),
+    view,
+  ])
+);
+
+export function buildPagePath(view: ActiveView): string {
+  if (view in STATIC_PAGE_PATHS) {
+    return STATIC_PAGE_PATHS[view as StaticPageView];
+  }
+  return '/';
+}
+
+export function resolveViewFromPathname(pathname: string): StaticPageView | null {
+  if (!pathname) return null;
+  const clean = pathname.trim().split(/[?#]/)[0].toLowerCase().replace(/\/+$/, '');
+  if (!clean) return null;
+  return PATH_TO_STATIC_VIEW.get(clean) ?? null;
 }
 
 export interface PincodeDeliveryEstimate {

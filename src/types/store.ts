@@ -271,6 +271,7 @@ export type ActiveView =
   | 'product'
   | 'brands'
   | 'services'
+  | 'stores'
   | 'offers'
   | 'gift-cards'
   | 'wishlist'

@@ -31,6 +31,7 @@ import {
   ServiceBooking,
 } from './types/store';
 import {
+  buildPagePath,
   buildProductPath,
   buildReorderItems,
   calculateCartTotals,
@@ -45,6 +46,7 @@ import {
   OrderMetadataOverride,
   resolveBrandAutoDepartment,
   resolveProductFromPathname,
+  resolveViewFromPathname,
   selectUserOnlyBookings,
   selectUserOnlyOrders,
   validateOtpCodeInput,
@@ -63,6 +65,11 @@ import { dispatchOrderStatusEmail } from './services/orderNotificationService';
 import { BagDrawer } from './components/BagDrawer';
 import { BrandsView } from './components/BrandsView';
 import { CatalogView } from './components/CatalogView';
+import {
+  FindStudioStorePage,
+  IngredientStandardsPage,
+  OurStoryPage,
+} from './components/CompanyPages';
 import { CustomerAuthView } from './components/CustomerAuthView';
 import {
   ContactView,
@@ -104,7 +111,12 @@ export default function App() {
     if (typeof window === 'undefined') return null;
     return resolveProductFromPathname(PRODUCTS, window.location.pathname);
   }, []);
-  const [view, setView] = useState<ActiveView>(initialUrlProduct ? 'product' : 'home');
+  const initialUrlView = useMemo<ActiveView>(() => {
+    if (initialUrlProduct) return 'product';
+    if (typeof window === 'undefined') return 'home';
+    return resolveViewFromPathname(window.location.pathname) ?? 'home';
+  }, [initialUrlProduct]);
+  const [view, setView] = useState<ActiveView>(initialUrlView);
   const [category, setCategory] = useState<CategoryId>('all');
   const [subCategory, setSubCategory] = useState<string>('all');
   const [brandFilter, setBrandFilter] = useState<string>('all');
@@ -143,6 +155,7 @@ export default function App() {
     useState<OrderEmailNotification | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(initialUrlProduct);
+  const [selectedStoreSeed, setSelectedStoreSeed] = useState<string | undefined>(undefined);
   const [trackOrderSeed, setTrackOrderSeed] = useState<string>('');
   const [showPromoBar, setShowPromoBar] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
@@ -300,6 +313,14 @@ export default function App() {
     if (typeof document === 'undefined') return;
     if (view === 'product' && selectedProduct) {
       document.title = `${selectedProduct.brand} ${selectedProduct.name} | kcross india store`;
+    } else if (view === 'stores') {
+      document.title = 'Find a Studio Store | kcross india store';
+    } else if (view === 'our-story') {
+      document.title = 'Our Story | kcross india store';
+    } else if (view === 'ingredients') {
+      document.title = 'Ingredient Standards | kcross india store';
+    } else if (view === 'gift-cards') {
+      document.title = 'Gift Cards | kcross india store';
     } else {
       document.title = defaultTitleRef.current;
     }
@@ -310,23 +331,41 @@ export default function App() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const handlePopState = (event: PopStateEvent) => {
-      const matched = resolveProductFromPathname(PRODUCTS, window.location.pathname);
-      if (matched) {
-        setSelectedProduct(matched);
+      const matchedProduct = resolveProductFromPathname(PRODUCTS, window.location.pathname);
+      if (matchedProduct) {
+        setSelectedProduct(matchedProduct);
         setView('product');
         setIsMobileMenuOpen(false);
         window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      setSelectedProduct(null);
+      const matchedStaticView = resolveViewFromPathname(window.location.pathname);
+      if (matchedStaticView) {
+        setView(matchedStaticView);
+        setIsMobileMenuOpen(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      const stateView = (event.state as { view?: ActiveView } | null)?.view;
+      if (stateView && stateView !== 'product') {
+        setView(stateView);
       } else {
-        setSelectedProduct(null);
-        const stateView = (event.state as { view?: ActiveView } | null)?.view;
         setView((prev) =>
-          prev === 'product'
-            ? stateView && stateView !== 'product'
-              ? stateView
-              : previousViewRef.current
+          prev === 'product' ||
+          prev === 'stores' ||
+          prev === 'our-story' ||
+          prev === 'ingredients' ||
+          prev === 'gift-cards'
+            ? previousViewRef.current && previousViewRef.current !== prev
+              ? previousViewRef.current
+              : 'home'
             : prev
         );
       }
+      setIsMobileMenuOpen(false);
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -334,8 +373,9 @@ export default function App() {
 
   const syncRootUrl = (targetView?: ActiveView) => {
     if (typeof window === 'undefined') return;
-    if (window.location.pathname.startsWith('/products/')) {
-      window.history.pushState({ view: targetView ?? 'home' }, '', '/');
+    const nextPath = targetView ? buildPagePath(targetView) : '/';
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({ view: targetView ?? 'home' }, '', nextPath);
     }
   };
 
@@ -1322,9 +1362,20 @@ export default function App() {
         {view === 'services' && (
           <ServicesView
             bookings={mergedBookings}
+            initialStoreId={selectedStoreSeed}
             defaultCustomer={customerPrefill}
             onCreateBooking={handleCreateBooking}
             onDeleteBooking={handleDeleteBooking}
+          />
+        )}
+
+        {view === 'stores' && (
+          <FindStudioStorePage
+            onBookAtStore={(storeId) => {
+              setSelectedStoreSeed(storeId);
+              navigate('services');
+            }}
+            onNavigateContact={() => navigate('contact')}
           />
         )}
 
@@ -1425,10 +1476,20 @@ export default function App() {
 
         {view === 'contact' && <ContactView />}
         {view === 'faq' && <FaqView />}
-        {(view === 'returns' ||
-          view === 'shipping' ||
-          view === 'our-story' ||
-          view === 'ingredients') && <EditorialPolicyView mode={view} />}
+        {view === 'our-story' && (
+          <OurStoryPage
+            onBrowseBrands={() => navigate('brands')}
+            onFindStore={() => navigate('stores')}
+            onBrowseCatalog={() => navigateCategory('all', false)}
+          />
+        )}
+        {view === 'ingredients' && (
+          <IngredientStandardsPage
+            onSelectBrand={(brandName) => handleSelectBrand(brandName)}
+            onBrowseCategory={(cat) => navigateCategory(cat, false)}
+          />
+        )}
+        {(view === 'returns' || view === 'shipping') && <EditorialPolicyView mode={view} />}
       </main>
 
       {/* Clean Editorial Footer */}
@@ -1531,7 +1592,7 @@ export default function App() {
             </h3>
             <ul className="space-y-2 text-xs">
               <li>
-                <button type="button" onClick={() => navigate('services')} className="hover:text-[#B91C1C]">
+                <button type="button" onClick={() => navigate('stores')} className="hover:text-[#B91C1C]">
                   Find a Studio Store
                 </button>
               </li>

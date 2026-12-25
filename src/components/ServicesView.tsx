@@ -10,6 +10,7 @@ import {
 
 interface ServicesViewProps {
   bookings: ServiceBooking[];
+  initialStoreId?: string;
   defaultCustomer?: {
     name?: string;
     email?: string;
@@ -36,14 +37,17 @@ function formatBookingPhoneInput(raw?: string): string {
 
 export const ServicesView: React.FC<ServicesViewProps> = ({
   bookings,
+  initialStoreId,
   defaultCustomer,
   onCreateBooking,
   onDeleteBooking,
 }) => {
   const minBookingDate = getLocalIsoDate(0);
+  const resolvedInitialStore =
+    initialStoreId && STORES.some((s) => s.id === initialStoreId) ? initialStoreId : STORES[0].id;
   const [cityFilter, setCityFilter] = useState<string>('All');
   const [selectedServiceId, setSelectedServiceId] = useState<string>(SERVICES[0].id);
-  const [selectedStoreId, setSelectedStoreId] = useState<string>(STORES[0].id);
+  const [selectedStoreId, setSelectedStoreId] = useState<string>(resolvedInitialStore);
   const [date, setDate] = useState<string>(() => getLocalIsoDate(1));
   const [timeSlot, setTimeSlot] = useState<string>(TIME_SLOTS[0]);
   const [customerName, setCustomerName] = useState<string>(defaultCustomer?.name ?? '');
@@ -54,6 +58,13 @@ export const ServicesView: React.FC<ServicesViewProps> = ({
   const [notes, setNotes] = useState<string>('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [confirmedId, setConfirmedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!initialStoreId) return;
+    if (!STORES.some((s) => s.id === initialStoreId)) return;
+    setSelectedStoreId(initialStoreId);
+    setCityFilter('All');
+  }, [initialStoreId]);
 
   useEffect(() => {
     if (!defaultCustomer) return;

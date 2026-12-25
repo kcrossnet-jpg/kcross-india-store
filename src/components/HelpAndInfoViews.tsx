@@ -814,7 +814,7 @@ export const FaqView: React.FC = () => {
 };
 
 export const EditorialPolicyView: React.FC<{
-  mode: 'returns' | 'shipping' | 'our-story' | 'ingredients';
+  mode: 'returns' | 'shipping';
 }> = ({ mode }) => {
   const copy = {
     returns: {
@@ -840,31 +840,6 @@ export const EditorialPolicyView: React.FC<{
         'Metro cities (Mumbai, Delhi NCR, Bengaluru, Hyderabad, Pune, Chennai): 2–3 business days.',
         'Rest of India: 4–7 business days via insured courier partners.',
         'Free shipping on all orders over ₹999; flat ₹99 fee below ₹999.',
-      ],
-    },
-    'our-story': {
-      eyebrow: 'Company',
-      title: 'Our Story',
-      paragraphs: [
-        'kcross india store brings together over two decades of Indian beauty retail heritage with kcrossindia.store’s everyday minimalist routine philosophy.',
-        'From French pharmacy micellar staples and patented hair bond science to luxury millésime perfumery and complimentary in-store shade trials, we make authentic beauty effortless.',
-      ],
-      bullets: [
-        'Direct partnerships with global luxury, K-beauty, derm, and Indian artist brands.',
-        '5 physical retail studios offering complimentary consultations.',
-        'Transparent pricing, batch verification, and responsive human care.',
-      ],
-    },
-    ingredients: {
-      eyebrow: 'Standards',
-      title: 'Ingredient Transparency',
-      paragraphs: [
-        'Every product card and detail module highlights key actives alongside full usage guidance so you can build routines without guesswork.',
-      ],
-      bullets: [
-        'Full key-active disclosure across derm cleansers, essences, and hair bond treatments.',
-        'Dedicated sensitive-skin and fragrance-free options (CeraVe, Cetaphil, Bioderma, Lumé).',
-        'Cruelty-free standards prioritized across our curated house edits.',
       ],
     },
   }[mode];

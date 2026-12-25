@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { PRODUCTS, SEEDED_ORDERS } from '../data/catalog';
 import { isFirestoreConnectivityError, mapEnvToRawFirebaseConfig, resolveFirebaseConfig } from './firebaseConfig';
 import {
+  buildPagePath,
   buildProductPath,
   buildRelatedProducts,
   calculateCartTotals,
@@ -14,6 +15,8 @@ import {
   getLocalIsoDate,
   lookupOrder,
   resolveProductFromPathname,
+  resolveViewFromPathname,
+  STATIC_PAGE_PATHS,
   validateBookingForm,
   validateCheckoutForm,
   validateContactForm,
@@ -4789,4 +4792,29 @@ test('isFirestoreConnectivityError classifies offline, unavailable, and missing-
     isFirestoreConnectivityError({ code: 'invalid-argument', message: 'Bad field value' }),
     false
   );
+});
+
+test('company and gift card page routes build and resolve cleanly', () => {
+  assert.deepEqual(STATIC_PAGE_PATHS, {
+    stores: '/find-a-studio-store',
+    'our-story': '/our-story',
+    ingredients: '/ingredient-standards',
+    'gift-cards': '/gift-cards',
+  });
+
+  assert.equal(buildPagePath('stores'), '/find-a-studio-store');
+  assert.equal(buildPagePath('our-story'), '/our-story');
+  assert.equal(buildPagePath('ingredients'), '/ingredient-standards');
+  assert.equal(buildPagePath('gift-cards'), '/gift-cards');
+  assert.equal(buildPagePath('home'), '/');
+  assert.equal(buildPagePath('catalog'), '/');
+
+  assert.equal(resolveViewFromPathname('/find-a-studio-store'), 'stores');
+  assert.equal(resolveViewFromPathname('/find-a-studio-store/'), 'stores');
+  assert.equal(resolveViewFromPathname('/OUR-STORY?ref=footer'), 'our-story');
+  assert.equal(resolveViewFromPathname('/ingredient-standards#standards'), 'ingredients');
+  assert.equal(resolveViewFromPathname('/gift-cards/'), 'gift-cards');
+  assert.equal(resolveViewFromPathname('/'), null);
+  assert.equal(resolveViewFromPathname('/unknown-route'), null);
+  assert.equal(resolveViewFromPathname(''), null);
 });
