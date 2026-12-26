@@ -20,6 +20,14 @@ import {
   normalizeCommerceBackendOrdersUrl,
   sanitizeConfiguredApiKey,
 } from './src/utils/storeLogic.ts';
+import {
+  buildOpenWaOtpUrl,
+  normalizeOpenWaAppId,
+  normalizeOpenWaPhone,
+  sanitizeOpenWaApiKey,
+  sanitizeOpenWaBaseUrl,
+  validateOpenWaOtpCode,
+} from './src/utils/openwaOtp.ts';
 
 const localEnvFile = path.resolve(import.meta.dirname, '.env.local');
 if (fs.existsSync(localEnvFile)) {
@@ -535,7 +543,7 @@ async function startServer() {
   });
 
   app.use(
-    ['/api/orders/notify', '/api/store-sync', '/api/commerce', '/api/gemini', '/api/payments'],
+    ['/api/auth', '/api/orders/notify', '/api/store-sync', '/api/commerce', '/api/gemini', '/api/payments'],
     (req: Request, res: Response, next: NextFunction) => {
       const origin = req.headers.origin;
       const isTrusted = typeof origin === 'string' && isTrustedOrderNotifyOrigin(origin);
@@ -557,6 +565,8 @@ async function startServer() {
     }
   );
 
+  app.post('/api/auth/openwa/send-otp', strictApiLimiter);
+  app.post('/api/auth/openwa/verify-otp', strictApiLimiter);
   app.post('/api/gemini/generate', standardApiLimiter);
   app.post('/api/commerce/orders', standardApiLimiter);
   app.post('/api/orders/notify', standardApiLimiter);
@@ -564,6 +574,204 @@ async function startServer() {
   app.post('/api/payments/razorpay/verify', standardApiLimiter);
   app.post('/api/store-sync/import', strictApiLimiter);
   app.use('/api/resend/suppressions', strictApiLimiter);
+
+  const openWaVerificationSecret = crypto.randomBytes(32);
+
+  function getOpenWaServerConfig(): {
+    apiKey: string;
+    appId: string;
+    baseOrigin: string | null;
+  } {
+    return {
+      apiKey: sanitizeOpenWaApiKey(process.env.OPENWA_OTP_API_KEY),
+      appId: normalizeOpenWaAppId(process.env.OPENWA_OTP_APP_ID),
+      baseOrigin: sanitizeOpenWaBaseUrl(process.env.OPENWA_OTP_BASE_URL),
+    };
+  }
+
+  app.get('/api/auth/openwa/status', (_req: Request, res: Response) => {
+    const cfg = getOpenWaServerConfig();
+    res.json({
+      ok: true,
+      configured: Boolean(cfg.apiKey && cfg.baseOrigin),
+      appId: cfg.appId,
+      baseOrigin: cfg.baseOrigin,
+    });
+  });
+
+  app.post('/api/auth/openwa/send-otp', async (req: Request, res: Response) => {
+    const cfg = getOpenWaServerConfig();
+    if (!cfg.apiKey) {
+      res.status(503).json({
+        ok: false,
+        error:
+          'OPENWA_OTP_API_KEY is not configured. Add your wa_live_ key in Settings > Secrets.',
+      });
+      return;
+    }
+    const targetUrl = buildOpenWaOtpUrl(cfg.baseOrigin, cfg.appId, 'send-otp');
+    if (!targetUrl) {
+      res.status(503).json({
+        ok: false,
+        error: 'OPENWA_OTP_BASE_URL must be a valid public HTTPS URL.',
+      });
+      return;
+    }
+
+    const body = (req.body || {}) as { phone?: unknown; countryDialCode?: unknown };
+    const rawPhone = typeof body.phone === 'string' ? body.phone : '';
+    const dialCode = typeof body.countryDialCode === 'string' ? body.countryDialCode : '+91';
+    const phoneDigits = normalizeOpenWaPhone(rawPhone, dialCode);
+    if (!phoneDigits) {
+      res.status(400).json({
+        ok: false,
+        error: 'Enter a valid mobile phone number with country code.',
+      });
+      return;
+    }
+
+    try {
+      const upstream = await fetch(targetUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          'x-api-key': cfg.apiKey,
+        },
+        redirect: 'manual',
+        signal: AbortSignal.timeout(8000),
+        body: JSON.stringify({ phone: phoneDigits }),
+      });
+      const payload = (await upstream.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!upstream.ok || payload.ok === false || payload.success === false) {
+        const msg =
+          typeof payload.error === 'string'
+            ? payload.error
+            : typeof payload.message === 'string'
+              ? payload.message
+              : 'WhatsApp OTP gateway rejected the send request.';
+        res.status(upstream.status >= 400 && upstream.status < 600 ? upstream.status : 502).json({
+          ok: false,
+          error: stripHeaderNewlines(msg).slice(0, 200),
+        });
+        return;
+      }
+
+      res.status(200).json({
+        ok: true,
+        phone: `+${phoneDigits}`,
+        channel: 'whatsapp',
+        message: 'WhatsApp OTP sent.',
+      });
+    } catch {
+      res.status(502).json({
+        ok: false,
+        error: 'Unable to reach OpenWA-OTP gateway right now.',
+      });
+    }
+  });
+
+  app.post('/api/auth/openwa/verify-otp', async (req: Request, res: Response) => {
+    const cfg = getOpenWaServerConfig();
+    if (!cfg.apiKey) {
+      res.status(503).json({
+        ok: false,
+        error:
+          'OPENWA_OTP_API_KEY is not configured. Add your wa_live_ key in Settings > Secrets.',
+      });
+      return;
+    }
+    const targetUrl = buildOpenWaOtpUrl(cfg.baseOrigin, cfg.appId, 'verify-otp');
+    if (!targetUrl) {
+      res.status(503).json({
+        ok: false,
+        error: 'OPENWA_OTP_BASE_URL must be a valid public HTTPS URL.',
+      });
+      return;
+    }
+
+    const body = (req.body || {}) as {
+      phone?: unknown;
+      otp?: unknown;
+      countryDialCode?: unknown;
+    };
+    const rawPhone = typeof body.phone === 'string' ? body.phone : '';
+    const rawOtp = typeof body.otp === 'string' ? body.otp : '';
+    const dialCode = typeof body.countryDialCode === 'string' ? body.countryDialCode : '+91';
+    const phoneDigits = normalizeOpenWaPhone(rawPhone, dialCode);
+    if (!phoneDigits) {
+      res.status(400).json({
+        ok: false,
+        error: 'Enter a valid mobile phone number with country code.',
+      });
+      return;
+    }
+    const otpErr = validateOpenWaOtpCode(rawOtp);
+    if (otpErr) {
+      res.status(400).json({
+        ok: false,
+        verified: false,
+        error: otpErr,
+      });
+      return;
+    }
+    const otpDigits = rawOtp.replace(/\D/g, '');
+
+    try {
+      const upstream = await fetch(targetUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          'x-api-key': cfg.apiKey,
+        },
+        redirect: 'manual',
+        signal: AbortSignal.timeout(8000),
+        body: JSON.stringify({ phone: phoneDigits, otp: otpDigits }),
+      });
+      const payload = (await upstream.json().catch(() => ({}))) as Record<string, unknown>;
+      const isVerified =
+        upstream.ok &&
+        payload.ok !== false &&
+        payload.success !== false &&
+        payload.verified !== false;
+
+      if (!isVerified) {
+        const msg =
+          typeof payload.error === 'string'
+            ? payload.error
+            : typeof payload.message === 'string'
+              ? payload.message
+              : 'Invalid or expired WhatsApp OTP code.';
+        res.status(upstream.status >= 400 && upstream.status < 500 ? upstream.status : 400).json({
+          ok: false,
+          verified: false,
+          error: stripHeaderNewlines(msg).slice(0, 200),
+        });
+        return;
+      }
+
+      const issuedAt = Math.floor(Date.now() / 1000);
+      const verificationToken = crypto
+        .createHmac('sha256', openWaVerificationSecret)
+        .update(`${phoneDigits}|${cfg.appId}|${issuedAt}`)
+        .digest('hex');
+
+      res.status(200).json({
+        ok: true,
+        verified: true,
+        phone: `+${phoneDigits}`,
+        channel: 'whatsapp',
+        verificationToken,
+      });
+    } catch {
+      res.status(502).json({
+        ok: false,
+        verified: false,
+        error: 'Unable to reach OpenWA-OTP gateway right now.',
+      });
+    }
+  });
 
   app.get('/api/gemini/status', (_req: Request, res: Response) => {
     const apiKey = getConfiguredGeminiApiKey();

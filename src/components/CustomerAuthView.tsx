@@ -14,6 +14,7 @@ import {
   LogOut,
   Mail,
   MapPin,
+  MessageCircle,
   Package,
   PackageSearch,
   Phone,
@@ -52,6 +53,12 @@ import {
   validateOtpCodeInput,
   validatePhoneNumberInput,
 } from '../utils/storeLogic';
+import {
+  getOpenWaOtpStatus,
+  sendOpenWaOtp,
+  verifyOpenWaOtp,
+} from '../services/openwaOtpService';
+import { validateOpenWaOtpCode } from '../utils/openwaOtp';
 import { PWAInstallButton } from './MobileAppInstall';
 import { ProductArt } from './ProductArt';
 
@@ -137,6 +144,12 @@ export const CustomerAuthView: React.FC<CustomerAuthViewProps> = ({
   const [emailMode, setEmailMode] = useState<'signin' | 'register'>('signin');
 
   // Mobile Phone OTP UI state
+  const [otpChannel, setOtpChannel] = useState<'sms' | 'whatsapp'>('sms');
+  const [openWaConfigured, setOpenWaConfigured] = useState(false);
+  const [openWaPendingPhone, setOpenWaPendingPhone] = useState<string | null>(null);
+  const [openWaVerifiedPhone, setOpenWaVerifiedPhone] = useState<string | null>(null);
+  const [openWaBusy, setOpenWaBusy] = useState(false);
+  const [openWaError, setOpenWaError] = useState<string | null>(null);
   const [countryDialCode, setCountryDialCode] = useState('+91');
   const [mobileInput, setMobileInput] = useState('');
   const [otpInput, setOtpInput] = useState('');
@@ -145,6 +158,20 @@ export const CustomerAuthView: React.FC<CustomerAuthViewProps> = ({
   const [otpFieldError, setOtpFieldError] = useState<string | null>(null);
   const [resendCooldown, setResendCooldown] = useState(0);
   const recaptchaContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void getOpenWaOtpStatus().then((status) => {
+      if (!active || !status) return;
+      setOpenWaConfigured(status.configured);
+      if (status.configured) {
+        setOtpChannel('whatsapp');
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Email ID sign-in / registration UI state
   const [emailFullName, setEmailFullName] = useState('');
@@ -260,15 +287,43 @@ export const CustomerAuthView: React.FC<CustomerAuthViewProps> = ({
     onClearAuthError();
   };
 
+  const activePendingPhone = otpChannel === 'whatsapp' ? openWaPendingPhone : pendingPhoneLabel;
+  const activeBusy = otpChannel === 'whatsapp' ? openWaBusy : isSigningIn;
+
+  const switchOtpChannel = (next: 'sms' | 'whatsapp') => {
+    setOtpChannel(next);
+    setPhoneFieldError(null);
+    setOtpFieldError(null);
+    setOpenWaError(null);
+    setOpenWaPendingPhone(null);
+    setOtpInput('');
+    onClearAuthError();
+  };
+
   const handleSendOtpClick = async () => {
     if (!isAuthMethodAvailable('mobile')) return;
-    if (isSigningIn || (pendingPhoneLabel && resendCooldown > 0)) return;
+    if (activeBusy || (activePendingPhone && resendCooldown > 0)) return;
     onClearAuthError();
+    setOpenWaError(null);
     const phoneErr = validatePhoneNumberInput(mobileInput, countryDialCode);
     setPhoneFieldError(phoneErr);
     if (phoneErr) return;
 
     setOtpFieldError(null);
+    if (otpChannel === 'whatsapp') {
+      setOpenWaBusy(true);
+      const result = await sendOpenWaOtp(mobileInput, countryDialCode);
+      setOpenWaBusy(false);
+      if (result.ok) {
+        setOpenWaPendingPhone(result.phone || `${countryDialCode}${mobileInput.replace(/\D/g, '')}`);
+        setOpenWaVerifiedPhone(null);
+        setResendCooldown(30);
+      } else {
+        setOpenWaError(result.error || 'Unable to send WhatsApp OTP right now.');
+      }
+      return;
+    }
+
     const sent = await onSendPhoneOtp(mobileInput, recaptchaContainerRef.current, countryDialCode);
     if (sent) {
       setResendCooldown(30);
@@ -279,18 +334,43 @@ export const CustomerAuthView: React.FC<CustomerAuthViewProps> = ({
     e.preventDefault();
     if (!isAuthMethodAvailable('mobile')) return;
     onClearAuthError();
+    setOpenWaError(null);
 
-    if (!pendingPhoneLabel) {
+    if (!activePendingPhone) {
       if (!otpInput.trim()) {
         await handleSendOtpClick();
         return;
       }
       const phoneErr = validatePhoneNumberInput(mobileInput, countryDialCode);
       setPhoneFieldError(phoneErr);
-      const otpErr = validateOtpCodeInput(otpInput);
+      const otpErr =
+        otpChannel === 'whatsapp'
+          ? validateOpenWaOtpCode(otpInput)
+          : validateOtpCodeInput(otpInput);
       setOtpFieldError(
-        otpErr || 'Click Send OTP first to receive your 6-digit SMS verification code.'
+        otpErr ||
+          (otpChannel === 'whatsapp'
+            ? 'Click Send OTP first to receive your WhatsApp verification code.'
+            : 'Click Send OTP first to receive your 6-digit SMS verification code.')
       );
+      return;
+    }
+
+    if (otpChannel === 'whatsapp') {
+      const otpErr = validateOpenWaOtpCode(otpInput);
+      setOtpFieldError(otpErr);
+      if (otpErr) return;
+
+      setOpenWaBusy(true);
+      const result = await verifyOpenWaOtp(mobileInput, otpInput, countryDialCode);
+      setOpenWaBusy(false);
+      if (result.ok && result.verified) {
+        setOpenWaVerifiedPhone(result.phone || activePendingPhone);
+        setOpenWaPendingPhone(null);
+        setOtpInput('');
+      } else {
+        setOpenWaError(result.error || 'Invalid or expired WhatsApp OTP code.');
+      }
       return;
     }
 
@@ -398,7 +478,9 @@ export const CustomerAuthView: React.FC<CustomerAuthViewProps> = ({
             Login or Register
           </h1>
           <p className="mt-1.5 text-sm text-[#755A60] max-w-[62ch]">
-            Sign in with your Email ID or continue with Google.{' '}
+            {mobileSignInAvailable
+              ? 'Sign in or register with your Mobile Phone (OTP), Email ID, or continue with Google.'
+              : 'Sign in with your Email ID or continue with Google.'}{' '}
             {!mobileSignInAvailable && (
               <span className="text-[#593E43]">(Mobile Phone sign-in temporarily unavailable)</span>
             )}
@@ -466,9 +548,17 @@ export const CustomerAuthView: React.FC<CustomerAuthViewProps> = ({
                     <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>Mobile Phone</span>
                   </span>
-                  {!mobileSignInAvailable && (
+                  {!mobileSignInAvailable ? (
                     <span className="mt-0.5 text-[10px] font-medium text-[#8E7379]">
                       Temporarily unavailable
+                    </span>
+                  ) : (
+                    <span
+                      className={`mt-0.5 text-[10px] font-medium ${
+                        authMethod === 'mobile' ? 'text-white/85' : 'text-[#755A60]'
+                      }`}
+                    >
+                      SMS OTP sign in
                     </span>
                   )}
                 </button>
@@ -520,6 +610,81 @@ export const CustomerAuthView: React.FC<CustomerAuthViewProps> = ({
               {/* Mobile Phone OTP Sign In */}
               {authMethod === 'mobile' && mobileSignInAvailable && (
                 <div className="mt-5 space-y-4">
+                  {/* Delivery Channel Selector: SMS vs WhatsApp (OpenWA-OTP) */}
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-[#EFE3E3] bg-[#FDFBF9] p-1">
+                    <button
+                      type="button"
+                      onClick={() => switchOtpChannel('sms')}
+                      className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
+                        otpChannel === 'sms'
+                          ? 'bg-white text-[#241115] border border-[#EFE3E3]'
+                          : 'text-[#755A60] hover:text-[#241115]'
+                      }`}
+                    >
+                      <Phone className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      <span>SMS OTP</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => switchOtpChannel('whatsapp')}
+                      className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
+                        otpChannel === 'whatsapp'
+                          ? 'bg-white text-[#241115] border border-[#EFE3E3]'
+                          : 'text-[#755A60] hover:text-[#241115]'
+                      }`}
+                    >
+                      <MessageCircle className="h-3 w-3 shrink-0 text-[#15803D]" aria-hidden="true" />
+                      <span>WhatsApp OTP</span>
+                    </button>
+                  </div>
+
+                  {otpChannel === 'whatsapp' && !openWaConfigured && (
+                    <div className="rounded-xl border border-[#F2C6C6] bg-[#FDF2F4] p-3 text-[11px] text-[#7F1D1D] leading-relaxed">
+                      WhatsApp OTP requires server configuration. Add{' '}
+                      <span className="font-mono-num font-semibold">OPENWA_OTP_API_KEY</span> (and
+                      optional{' '}
+                      <span className="font-mono-num font-semibold">OPENWA_OTP_BASE_URL</span> /{' '}
+                      <span className="font-mono-num font-semibold">OPENWA_OTP_APP_ID</span>) in
+                      Settings &gt; Secrets, or switch to SMS OTP.
+                    </div>
+                  )}
+
+                  {otpChannel === 'whatsapp' && openWaError && (
+                    <div
+                      role="alert"
+                      className="rounded-xl border border-[#F5C2C7] bg-[#FDF2F2] p-3 text-xs text-[#842029]"
+                    >
+                      {openWaError}
+                    </div>
+                  )}
+
+                  {otpChannel === 'whatsapp' && openWaVerifiedPhone && (
+                    <div
+                      role="status"
+                      className="rounded-xl border border-[#BBF7D0] bg-[#F0FDF4] p-4 space-y-2.5 text-xs text-[#166534]"
+                    >
+                      <div className="flex items-center gap-2 font-semibold text-sm text-[#14532D]">
+                        <CheckCircle2 className="h-4 w-4 text-[#16A34A] shrink-0" aria-hidden="true" />
+                        <span>WhatsApp number verified</span>
+                      </div>
+                      <p>
+                        Verified{' '}
+                        <span className="font-mono-num font-semibold text-[#14532D]">
+                          {openWaVerifiedPhone}
+                        </span>{' '}
+                        via OpenWA-OTP. Continue with Email ID or Google to access private cloud
+                        order history and studio bookings.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => switchAuthMethod('email')}
+                        className="rounded-lg bg-[#241115] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#3A1E24] transition-colors"
+                      >
+                        Continue with Email ID
+                      </button>
+                    </div>
+                  )}
+
                   <form onSubmit={handleMobileOtpSubmit} noValidate className="space-y-4">
                     {/* 1st Bar: Compact Country / Region + Mobile Phone Number */}
                     <div>
@@ -530,14 +695,19 @@ export const CustomerAuthView: React.FC<CustomerAuthViewProps> = ({
                         >
                           Country / Region &amp; Mobile Phone Number
                         </label>
-                        {pendingPhoneLabel && (
+                        {activePendingPhone && (
                           <button
                             type="button"
                             onClick={() => {
                               setOtpInput('');
                               setPhoneFieldError(null);
                               setOtpFieldError(null);
-                              onResetPhoneOtp();
+                              setOpenWaError(null);
+                              if (otpChannel === 'whatsapp') {
+                                setOpenWaPendingPhone(null);
+                              } else {
+                                onResetPhoneOtp();
+                              }
                             }}
                             className="text-[11px] font-semibold text-[#B91C1C] hover:underline shrink-0"
                           >
@@ -551,7 +721,7 @@ export const CustomerAuthView: React.FC<CustomerAuthViewProps> = ({
                           id="auth-country-code"
                           aria-label="Country / Region"
                           value={countryDialCode}
-                          disabled={Boolean(pendingPhoneLabel)}
+                          disabled={Boolean(activePendingPhone)}
                           onChange={(e) => setCountryDialCode(e.target.value)}
                           className="w-[106px] sm:w-[116px] shrink-0 rounded-lg border border-[#EFE3E3] bg-[#FDFBF9] px-2.5 py-2.5 text-xs font-medium text-[#241115] focus:border-[#B91C1C] focus:outline-none disabled:opacity-65"
                         >
@@ -567,11 +737,12 @@ export const CustomerAuthView: React.FC<CustomerAuthViewProps> = ({
                           type="tel"
                           inputMode="tel"
                           autoComplete="tel-national"
-                          readOnly={Boolean(pendingPhoneLabel)}
+                          readOnly={Boolean(activePendingPhone)}
                           value={mobileInput}
                           onChange={(e) => {
                             setMobileInput(e.target.value);
                             if (phoneFieldError) setPhoneFieldError(null);
+                            if (openWaError) setOpenWaError(null);
                           }}
                           placeholder={
                             countryDialCode === '+91' ? '10-digit mobile number' : 'Mobile number'
@@ -583,12 +754,16 @@ export const CustomerAuthView: React.FC<CustomerAuthViewProps> = ({
                           id="sign-in-button"
                           type="button"
                           onClick={() => void handleSendOtpClick()}
-                          disabled={isSigningIn || (Boolean(pendingPhoneLabel) && resendCooldown > 0)}
+                          disabled={
+                            activeBusy ||
+                            (Boolean(activePendingPhone) && resendCooldown > 0) ||
+                            (otpChannel === 'whatsapp' && !openWaConfigured)
+                          }
                           className="shrink-0 rounded-lg border border-[#B91C1C] bg-white px-3 sm:px-3.5 py-2.5 text-xs font-semibold text-[#B91C1C] whitespace-nowrap transition-colors hover:bg-[#B91C1C] hover:text-white disabled:opacity-50"
                         >
-                          {isSigningIn && !pendingPhoneLabel
+                          {activeBusy && !activePendingPhone
                             ? 'Sending...'
-                            : pendingPhoneLabel
+                            : activePendingPhone
                             ? resendCooldown > 0
                               ? `Resend (${resendCooldown}s)`
                               : 'Resend OTP'
@@ -599,10 +774,12 @@ export const CustomerAuthView: React.FC<CustomerAuthViewProps> = ({
                       {phoneFieldError && (
                         <p className="mt-1 text-xs text-[#B91C1C]">{phoneFieldError}</p>
                       )}
-                      {pendingPhoneLabel && (
+                      {activePendingPhone && (
                         <p className="mt-1 text-[11px] font-medium text-[#1E462A]">
-                          6-digit verification code sent to{' '}
-                          <span className="font-mono-num font-semibold">{pendingPhoneLabel}</span>.
+                          {otpChannel === 'whatsapp'
+                            ? 'WhatsApp verification code sent to '
+                            : '6-digit verification code sent to '}
+                          <span className="font-mono-num font-semibold">{activePendingPhone}</span>.
                         </p>
                       )}
                     </div>
@@ -621,21 +798,30 @@ export const CustomerAuthView: React.FC<CustomerAuthViewProps> = ({
                           type="text"
                           inputMode="numeric"
                           autoComplete="one-time-code"
-                          maxLength={6}
+                          maxLength={otpChannel === 'whatsapp' ? 8 : 6}
                           value={otpInput}
                           onChange={(e) => {
-                            setOtpInput(e.target.value.replace(/\D/g, '').slice(0, 6));
+                            const max = otpChannel === 'whatsapp' ? 8 : 6;
+                            setOtpInput(e.target.value.replace(/\D/g, '').slice(0, max));
                             if (otpFieldError) setOtpFieldError(null);
                           }}
-                          placeholder="Enter 6-digit OTP"
+                          placeholder={
+                            otpChannel === 'whatsapp'
+                              ? 'Enter WhatsApp OTP'
+                              : 'Enter 6-digit OTP'
+                          }
                           className="flex-1 min-w-0 rounded-lg border border-[#EFE3E3] bg-[#FDFBF9] px-3 py-2.5 text-sm font-mono-num tracking-[0.2em] text-[#241115] placeholder:tracking-normal focus:border-[#B91C1C] focus:outline-none"
                         />
                         <button
                           type="submit"
-                          disabled={isSigningIn}
+                          disabled={activeBusy || (otpChannel === 'whatsapp' && !openWaConfigured)}
                           className="shrink-0 rounded-lg bg-[#B91C1C] px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold text-white whitespace-nowrap transition-colors hover:bg-[#991B1B] disabled:opacity-60"
                         >
-                          {isSigningIn && pendingPhoneLabel ? 'Verifying...' : 'Verify & Sign In'}
+                          {activeBusy && activePendingPhone
+                            ? 'Verifying...'
+                            : otpChannel === 'whatsapp'
+                            ? 'Verify WhatsApp OTP'
+                            : 'Verify & Sign In'}
                         </button>
                       </div>
                       {otpFieldError && (
@@ -643,7 +829,7 @@ export const CustomerAuthView: React.FC<CustomerAuthViewProps> = ({
                       )}
                     </div>
 
-                    {pendingPhoneLabel && (
+                    {otpChannel === 'sms' && pendingPhoneLabel && (
                       <div>
                         <label
                           htmlFor="auth-otp-name"
@@ -945,7 +1131,9 @@ export const CustomerAuthView: React.FC<CustomerAuthViewProps> = ({
             </div>
 
             <p className="mt-6 pt-4 border-t border-white/15 text-xs text-[#EAD7DB]">
-              Sign in with Email ID or Google · Mobile Phone sign-in temporarily unavailable · Protected by private owner-only account storage.
+              {mobileSignInAvailable
+                ? 'Sign in with Mobile Phone (OTP), Email ID, or Google · Protected by private owner-only account storage.'
+                : 'Sign in with Email ID or Google · Mobile Phone sign-in temporarily unavailable · Protected by private owner-only account storage.'}
             </p>
           </div>
         </div>

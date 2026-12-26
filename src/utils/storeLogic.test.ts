@@ -3626,17 +3626,17 @@ test('credit / debit card is marked temporarily unavailable and 10-digit mobile 
   assert.equal(normalizePhoneNumberWithCountry('78765 43210', '+91'), '+917876543210');
 });
 
-test('mobile phone sign-in is marked temporarily unavailable and defaults auth method to email', async () => {
+test('mobile phone sign-in is available and selectable alongside email', async () => {
   const {
     MOBILE_SIGNIN_TEMPORARILY_UNAVAILABLE,
     isAuthMethodAvailable,
     resolveAvailableAuthMethod,
   } = await import('./storeLogic');
 
-  assert.equal(MOBILE_SIGNIN_TEMPORARILY_UNAVAILABLE, true);
-  assert.equal(isAuthMethodAvailable('mobile'), false);
+  assert.equal(MOBILE_SIGNIN_TEMPORARILY_UNAVAILABLE, false);
+  assert.equal(isAuthMethodAvailable('mobile'), true);
   assert.equal(isAuthMethodAvailable('email'), true);
-  assert.equal(resolveAvailableAuthMethod('mobile'), 'email');
+  assert.equal(resolveAvailableAuthMethod('mobile'), 'mobile');
   assert.equal(resolveAvailableAuthMethod(undefined), 'email');
   assert.equal(resolveAvailableAuthMethod('email'), 'email');
 });
@@ -4832,4 +4832,43 @@ test('isSafeHttpsWebhookUrl blocks loopback ranges, IPv4-mapped IPv6, numeric IP
   assert.equal(isSafeHttpsWebhookUrl('https://0x7f000001/hook'), false);
   assert.equal(isSafeHttpsWebhookUrl('https://metadata.google.internal/computeMetadata/v1/'), false);
   assert.equal(isSafeHttpsWebhookUrl('https://fd-store.example.com/api/orders/notify'), true);
+});
+
+test('OpenWA-OTP helpers normalize phone digits, enforce HTTPS URLs, block path injection, and validate OTP/API keys', async () => {
+  const {
+    DEFAULT_OPENWA_APP_ID,
+    DEFAULT_OPENWA_BASE_URL,
+    buildOpenWaOtpUrl,
+    normalizeOpenWaAppId,
+    normalizeOpenWaPhone,
+    sanitizeOpenWaApiKey,
+    validateOpenWaOtpCode,
+  } = await import('./openwaOtp');
+
+  assert.equal(DEFAULT_OPENWA_BASE_URL, 'https://kcross-india-store.kcross.workers.dev');
+  assert.equal(DEFAULT_OPENWA_APP_ID, 'my-app');
+  assert.equal(normalizeOpenWaPhone('99300 24977', '+91'), '919930024977');
+  assert.equal(normalizeOpenWaPhone('1234', '+91'), '');
+
+  assert.equal(normalizeOpenWaAppId('kcross-otp'), 'kcross-otp');
+  assert.equal(normalizeOpenWaAppId('../../admin'), 'my-app');
+
+  assert.equal(
+    buildOpenWaOtpUrl('https://kcross-india-store.kcross.workers.dev', 'my-app', 'send-otp'),
+    'https://kcross-india-store.kcross.workers.dev/api/v1/apps/my-app/send-otp'
+  );
+  assert.equal(
+    buildOpenWaOtpUrl('https://kcross-india-store.kcross.workers.dev', 'my-app', 'verify-otp'),
+    'https://kcross-india-store.kcross.workers.dev/api/v1/apps/my-app/verify-otp'
+  );
+  assert.equal(buildOpenWaOtpUrl('http://localhost:3000', 'my-app', 'send-otp'), null);
+  assert.equal(
+    buildOpenWaOtpUrl('https://kcross-india-store.kcross.workers.dev', '../evil', 'verify-otp'),
+    null
+  );
+
+  assert.equal(validateOpenWaOtpCode('482915'), null);
+  assert.ok(validateOpenWaOtpCode('12'));
+  assert.equal(sanitizeOpenWaApiKey('wa_live_YOUR_KEY'), '');
+  assert.equal(sanitizeOpenWaApiKey('wa_live_abc123def456'), 'wa_live_abc123def456');
 });

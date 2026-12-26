@@ -802,7 +802,7 @@ export function sanitizeMerchantUpiName(
 }
 
 export const CARD_PAYMENT_TEMPORARILY_UNAVAILABLE = true;
-export const MOBILE_SIGNIN_TEMPORARILY_UNAVAILABLE = true;
+export const MOBILE_SIGNIN_TEMPORARILY_UNAVAILABLE = false;
 
 export function isAuthMethodAvailable(method: 'mobile' | 'email'): boolean {
   if (method === 'mobile' && MOBILE_SIGNIN_TEMPORARILY_UNAVAILABLE) {
