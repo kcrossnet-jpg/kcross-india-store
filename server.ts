@@ -24,6 +24,8 @@ import {
   buildOpenWaOtpUrl,
   normalizeOpenWaAppId,
   normalizeOpenWaPhone,
+  parseOpenWaSendResponse,
+  parseOpenWaVerifyResponse,
   sanitizeOpenWaApiKey,
   sanitizeOpenWaBaseUrl,
   validateOpenWaOtpCode,
@@ -642,26 +644,24 @@ async function startServer() {
         signal: AbortSignal.timeout(8000),
         body: JSON.stringify({ phone: phoneDigits }),
       });
-      const payload = (await upstream.json().catch(() => ({}))) as Record<string, unknown>;
-      if (!upstream.ok || payload.ok === false || payload.success === false) {
-        const msg =
-          typeof payload.error === 'string'
-            ? payload.error
-            : typeof payload.message === 'string'
-              ? payload.message
-              : 'WhatsApp OTP gateway rejected the send request.';
+      const payload = (await upstream.json().catch(() => ({}))) as unknown;
+      const parsed = parseOpenWaSendResponse(upstream.ok, payload, cfg.appId);
+      if (!parsed.ok) {
         res.status(upstream.status >= 400 && upstream.status < 600 ? upstream.status : 502).json({
           ok: false,
-          error: stripHeaderNewlines(msg).slice(0, 200),
+          error: stripHeaderNewlines(parsed.error).slice(0, 200),
         });
         return;
       }
 
       res.status(200).json({
         ok: true,
+        app: parsed.app,
         phone: `+${phoneDigits}`,
         channel: 'whatsapp',
-        message: 'WhatsApp OTP sent.',
+        message: stripHeaderNewlines(parsed.message).slice(0, 200),
+        ...(parsed.expiresIn !== undefined ? { expiresIn: parsed.expiresIn } : {}),
+        ...(parsed.messageId ? { messageId: parsed.messageId } : {}),
       });
     } catch {
       res.status(502).json({
@@ -729,24 +729,14 @@ async function startServer() {
         signal: AbortSignal.timeout(8000),
         body: JSON.stringify({ phone: phoneDigits, otp: otpDigits }),
       });
-      const payload = (await upstream.json().catch(() => ({}))) as Record<string, unknown>;
-      const isVerified =
-        upstream.ok &&
-        payload.ok !== false &&
-        payload.success !== false &&
-        payload.verified !== false;
+      const payload = (await upstream.json().catch(() => ({}))) as unknown;
+      const parsed = parseOpenWaVerifyResponse(upstream.ok, payload, cfg.appId);
 
-      if (!isVerified) {
-        const msg =
-          typeof payload.error === 'string'
-            ? payload.error
-            : typeof payload.message === 'string'
-              ? payload.message
-              : 'Invalid or expired WhatsApp OTP code.';
+      if (!parsed.ok) {
         res.status(upstream.status >= 400 && upstream.status < 500 ? upstream.status : 400).json({
           ok: false,
           verified: false,
-          error: stripHeaderNewlines(msg).slice(0, 200),
+          error: stripHeaderNewlines(parsed.error).slice(0, 200),
         });
         return;
       }
@@ -754,14 +744,16 @@ async function startServer() {
       const issuedAt = Math.floor(Date.now() / 1000);
       const verificationToken = crypto
         .createHmac('sha256', openWaVerificationSecret)
-        .update(`${phoneDigits}|${cfg.appId}|${issuedAt}`)
+        .update(`${phoneDigits}|${parsed.app}|${issuedAt}`)
         .digest('hex');
 
       res.status(200).json({
         ok: true,
+        app: parsed.app,
         verified: true,
         phone: `+${phoneDigits}`,
         channel: 'whatsapp',
+        message: stripHeaderNewlines(parsed.message).slice(0, 200),
         verificationToken,
       });
     } catch {

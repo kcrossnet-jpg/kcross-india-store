@@ -147,6 +147,7 @@ export const CustomerAuthView: React.FC<CustomerAuthViewProps> = ({
   const [otpChannel, setOtpChannel] = useState<'sms' | 'whatsapp'>('sms');
   const [openWaConfigured, setOpenWaConfigured] = useState(false);
   const [openWaPendingPhone, setOpenWaPendingPhone] = useState<string | null>(null);
+  const [openWaExpiresIn, setOpenWaExpiresIn] = useState<number | null>(null);
   const [openWaVerifiedPhone, setOpenWaVerifiedPhone] = useState<string | null>(null);
   const [openWaBusy, setOpenWaBusy] = useState(false);
   const [openWaError, setOpenWaError] = useState<string | null>(null);
@@ -296,6 +297,7 @@ export const CustomerAuthView: React.FC<CustomerAuthViewProps> = ({
     setOtpFieldError(null);
     setOpenWaError(null);
     setOpenWaPendingPhone(null);
+    setOpenWaExpiresIn(null);
     setOtpInput('');
     onClearAuthError();
   };
@@ -316,6 +318,7 @@ export const CustomerAuthView: React.FC<CustomerAuthViewProps> = ({
       setOpenWaBusy(false);
       if (result.ok) {
         setOpenWaPendingPhone(result.phone || `${countryDialCode}${mobileInput.replace(/\D/g, '')}`);
+        setOpenWaExpiresIn(typeof result.expiresIn === 'number' ? result.expiresIn : null);
         setOpenWaVerifiedPhone(null);
         setResendCooldown(30);
       } else {
@@ -367,6 +370,7 @@ export const CustomerAuthView: React.FC<CustomerAuthViewProps> = ({
       if (result.ok && result.verified) {
         setOpenWaVerifiedPhone(result.phone || activePendingPhone);
         setOpenWaPendingPhone(null);
+        setOpenWaExpiresIn(null);
         setOtpInput('');
       } else {
         setOpenWaError(result.error || 'Invalid or expired WhatsApp OTP code.');
@@ -705,6 +709,7 @@ export const CustomerAuthView: React.FC<CustomerAuthViewProps> = ({
                               setOpenWaError(null);
                               if (otpChannel === 'whatsapp') {
                                 setOpenWaPendingPhone(null);
+                                setOpenWaExpiresIn(null);
                               } else {
                                 onResetPhoneOtp();
                               }
@@ -780,6 +785,9 @@ export const CustomerAuthView: React.FC<CustomerAuthViewProps> = ({
                             ? 'WhatsApp verification code sent to '
                             : '6-digit verification code sent to '}
                           <span className="font-mono-num font-semibold">{activePendingPhone}</span>.
+                          {otpChannel === 'whatsapp' && openWaExpiresIn
+                            ? ` Valid for ${Math.max(1, Math.round(openWaExpiresIn / 60))} min.`
+                            : ''}
                         </p>
                       )}
                     </div>

@@ -4841,6 +4841,8 @@ test('OpenWA-OTP helpers normalize phone digits, enforce HTTPS URLs, block path 
     buildOpenWaOtpUrl,
     normalizeOpenWaAppId,
     normalizeOpenWaPhone,
+    parseOpenWaSendResponse,
+    parseOpenWaVerifyResponse,
     sanitizeOpenWaApiKey,
     validateOpenWaOtpCode,
   } = await import('./openwaOtp');
@@ -4871,4 +4873,53 @@ test('OpenWA-OTP helpers normalize phone digits, enforce HTTPS URLs, block path 
   assert.ok(validateOpenWaOtpCode('12'));
   assert.equal(sanitizeOpenWaApiKey('wa_live_YOUR_KEY'), '');
   assert.equal(sanitizeOpenWaApiKey('wa_live_abc123def456'), 'wa_live_abc123def456');
+
+  // Strict Quick Setup response contract parsing
+  assert.deepEqual(
+    parseOpenWaSendResponse(
+      true,
+      {
+        ok: true,
+        app: 'kcrossindia-store',
+        message: 'OTP sent to +919876543210 on WhatsApp.',
+        expiresIn: 300,
+        messageId: '3EB0A1B2C3D4',
+      },
+      'kcrossindia-store'
+    ),
+    {
+      ok: true,
+      app: 'kcrossindia-store',
+      message: 'OTP sent to +919876543210 on WhatsApp.',
+      expiresIn: 300,
+      messageId: '3EB0A1B2C3D4',
+    }
+  );
+  // Fail closed when upstream returns 200 without ok: true
+  assert.equal(parseOpenWaSendResponse(true, {}, 'kcrossindia-store').ok, false);
+  assert.equal(parseOpenWaSendResponse(true, { ok: false, error: 'Rate limit' }, 'kcrossindia-store').ok, false);
+
+  assert.deepEqual(
+    parseOpenWaVerifyResponse(
+      true,
+      {
+        ok: true,
+        app: 'kcrossindia-store',
+        verified: true,
+        message: 'OTP verified successfully.',
+      },
+      'kcrossindia-store'
+    ),
+    {
+      ok: true,
+      verified: true,
+      app: 'kcrossindia-store',
+      message: 'OTP verified successfully.',
+    }
+  );
+  // Fail closed when upstream returns 200 without BOTH ok: true and verified: true
+  assert.equal(parseOpenWaVerifyResponse(true, {}, 'kcrossindia-store').ok, false);
+  assert.equal(parseOpenWaVerifyResponse(true, { ok: true }, 'kcrossindia-store').ok, false);
+  assert.equal(parseOpenWaVerifyResponse(true, { ok: true, verified: false }, 'kcrossindia-store').ok, false);
 });
+

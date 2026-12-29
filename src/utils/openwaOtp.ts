@@ -69,3 +69,100 @@ export function buildOpenWaOtpUrl(
   const url = new URL(`${origin}/api/v1/apps/${encodeURIComponent(safeAppId)}/${action}`);
   return url.toString();
 }
+
+const MESSAGE_ID_RE = /^[a-zA-Z0-9._:-]{1,128}$/;
+
+function sanitizeText(value: unknown, maxLen = 200): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const cleaned = value.replace(/[\r\n\t\0]+/g, ' ').trim();
+  return cleaned ? cleaned.slice(0, maxLen) : undefined;
+}
+
+export interface ParsedOpenWaSendResult {
+  ok: true;
+  app: string;
+  message: string;
+  expiresIn?: number;
+  messageId?: string;
+}
+
+export function parseOpenWaSendResponse(
+  httpOk: boolean,
+  payload: unknown,
+  fallbackAppId: string
+): ParsedOpenWaSendResult | { ok: false; error: string } {
+  const data =
+    payload && typeof payload === 'object' ? (payload as Record<string, unknown>) : {};
+  if (!httpOk || data.ok !== true) {
+    return {
+      ok: false,
+      error:
+        sanitizeText(data.error) ||
+        sanitizeText(data.message) ||
+        'WhatsApp OTP gateway rejected the send request.',
+    };
+  }
+
+  const app =
+    typeof data.app === 'string' && APP_ID_RE.test(data.app.trim())
+      ? data.app.trim()
+      : normalizeOpenWaAppId(fallbackAppId);
+  const expiresIn =
+    typeof data.expiresIn === 'number' &&
+    Number.isFinite(data.expiresIn) &&
+    data.expiresIn >= 30 &&
+    data.expiresIn <= 3600
+      ? Math.round(data.expiresIn)
+      : undefined;
+  const messageId =
+    typeof data.messageId === 'string' && MESSAGE_ID_RE.test(data.messageId.trim())
+      ? data.messageId.trim()
+      : undefined;
+
+  return {
+    ok: true,
+    app,
+    message: sanitizeText(data.message) || 'WhatsApp OTP sent.',
+    ...(expiresIn !== undefined ? { expiresIn } : {}),
+    ...(messageId ? { messageId } : {}),
+  };
+}
+
+export interface ParsedOpenWaVerifyResult {
+  ok: true;
+  verified: true;
+  app: string;
+  message: string;
+}
+
+export function parseOpenWaVerifyResponse(
+  httpOk: boolean,
+  payload: unknown,
+  fallbackAppId: string
+): ParsedOpenWaVerifyResult | { ok: false; verified: false; error: string } {
+  const data =
+    payload && typeof payload === 'object' ? (payload as Record<string, unknown>) : {};
+  if (!httpOk || data.ok !== true || data.verified !== true) {
+    return {
+      ok: false,
+      verified: false,
+      error:
+        sanitizeText(data.error) ||
+        sanitizeText(data.message) ||
+        'Invalid or expired WhatsApp OTP code.',
+    };
+  }
+
+  const app =
+    typeof data.app === 'string' && APP_ID_RE.test(data.app.trim())
+      ? data.app.trim()
+      : normalizeOpenWaAppId(fallbackAppId);
+
+  return {
+    ok: true,
+    verified: true,
+    app,
+    message: sanitizeText(data.message) || 'OTP verified successfully.',
+  };
+}
+

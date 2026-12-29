@@ -7,17 +7,22 @@ export interface OpenWaOtpStatusResponse {
 
 export interface OpenWaSendOtpResponse {
   ok: boolean;
+  app?: string;
   phone?: string;
   channel?: 'whatsapp';
   message?: string;
+  expiresIn?: number;
+  messageId?: string;
   error?: string;
 }
 
 export interface OpenWaVerifyOtpResponse {
   ok: boolean;
+  app?: string;
   verified: boolean;
   phone?: string;
   channel?: 'whatsapp';
+  message?: string;
   verificationToken?: string;
   error?: string;
 }
@@ -67,9 +72,12 @@ export async function sendOpenWaOtp(
     }
     return {
       ok: true,
+      app: typeof data.app === 'string' ? data.app : undefined,
       phone: data.phone,
       channel: 'whatsapp',
       message: data.message,
+      expiresIn: typeof data.expiresIn === 'number' ? data.expiresIn : undefined,
+      messageId: typeof data.messageId === 'string' ? data.messageId : undefined,
     };
   } catch {
     return {
@@ -106,9 +114,11 @@ export async function verifyOpenWaOtp(
     }
     return {
       ok: true,
+      app: typeof data.app === 'string' ? data.app : undefined,
       verified: true,
       phone: data.phone,
       channel: 'whatsapp',
+      message: typeof data.message === 'string' ? data.message : undefined,
       verificationToken:
         typeof data.verificationToken === 'string' ? data.verificationToken : undefined,
     };
