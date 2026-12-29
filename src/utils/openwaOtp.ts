@@ -5,7 +5,7 @@ import {
 } from './storeLogic.ts';
 
 export const DEFAULT_OPENWA_BASE_URL = 'https://kcross-india-store.kcross.workers.dev';
-export const DEFAULT_OPENWA_APP_ID = 'my-app';
+export const DEFAULT_OPENWA_APP_ID = 'kcrossindia-store';
 
 const APP_ID_RE = /^[a-zA-Z0-9_-]{1,64}$/;
 const OTP_RE = /^\d{4,8}$/;

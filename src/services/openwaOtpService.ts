@@ -34,7 +34,7 @@ export async function getOpenWaOtpStatus(): Promise<OpenWaOtpStatusResponse | nu
     return {
       ok: data.ok,
       configured: data.configured,
-      appId: typeof data.appId === 'string' ? data.appId : 'my-app',
+      appId: typeof data.appId === 'string' ? data.appId : 'kcrossindia-store',
       baseOrigin: typeof data.baseOrigin === 'string' ? data.baseOrigin : null,
     };
   } catch {

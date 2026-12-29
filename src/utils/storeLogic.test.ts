@@ -4846,22 +4846,22 @@ test('OpenWA-OTP helpers normalize phone digits, enforce HTTPS URLs, block path 
   } = await import('./openwaOtp');
 
   assert.equal(DEFAULT_OPENWA_BASE_URL, 'https://kcross-india-store.kcross.workers.dev');
-  assert.equal(DEFAULT_OPENWA_APP_ID, 'my-app');
+  assert.equal(DEFAULT_OPENWA_APP_ID, 'kcrossindia-store');
   assert.equal(normalizeOpenWaPhone('99300 24977', '+91'), '919930024977');
   assert.equal(normalizeOpenWaPhone('1234', '+91'), '');
 
   assert.equal(normalizeOpenWaAppId('kcross-otp'), 'kcross-otp');
-  assert.equal(normalizeOpenWaAppId('../../admin'), 'my-app');
+  assert.equal(normalizeOpenWaAppId('../../admin'), 'kcrossindia-store');
 
   assert.equal(
-    buildOpenWaOtpUrl('https://kcross-india-store.kcross.workers.dev', 'my-app', 'send-otp'),
-    'https://kcross-india-store.kcross.workers.dev/api/v1/apps/my-app/send-otp'
+    buildOpenWaOtpUrl('https://kcross-india-store.kcross.workers.dev', 'kcrossindia-store', 'send-otp'),
+    'https://kcross-india-store.kcross.workers.dev/api/v1/apps/kcrossindia-store/send-otp'
   );
   assert.equal(
-    buildOpenWaOtpUrl('https://kcross-india-store.kcross.workers.dev', 'my-app', 'verify-otp'),
-    'https://kcross-india-store.kcross.workers.dev/api/v1/apps/my-app/verify-otp'
+    buildOpenWaOtpUrl('https://kcross-india-store.kcross.workers.dev', 'kcrossindia-store', 'verify-otp'),
+    'https://kcross-india-store.kcross.workers.dev/api/v1/apps/kcrossindia-store/verify-otp'
   );
-  assert.equal(buildOpenWaOtpUrl('http://localhost:3000', 'my-app', 'send-otp'), null);
+  assert.equal(buildOpenWaOtpUrl('http://localhost:3000', 'kcrossindia-store', 'send-otp'), null);
   assert.equal(
     buildOpenWaOtpUrl('https://kcross-india-store.kcross.workers.dev', '../evil', 'verify-otp'),
     null
