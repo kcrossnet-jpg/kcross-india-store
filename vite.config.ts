@@ -137,6 +137,9 @@ export default defineConfig(({mode}) => {
         },
       }),
     ],
+    build: {
+      chunkSizeWarningLimit: 1600,
+    },
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, '.'),
