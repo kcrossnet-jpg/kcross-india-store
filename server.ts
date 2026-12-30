@@ -596,6 +596,8 @@ async function startServer() {
     res.json({
       ok: true,
       configured: Boolean(cfg.apiKey && cfg.baseOrigin),
+      hasApiKey: Boolean(cfg.apiKey),
+      hasValidBaseUrl: Boolean(cfg.baseOrigin),
       appId: cfg.appId,
       baseOrigin: cfg.baseOrigin,
     });

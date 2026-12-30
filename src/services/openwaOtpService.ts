@@ -1,6 +1,8 @@
 export interface OpenWaOtpStatusResponse {
   ok: boolean;
   configured: boolean;
+  hasApiKey?: boolean;
+  hasValidBaseUrl?: boolean;
   appId: string;
   baseOrigin: string | null;
 }
@@ -39,6 +41,9 @@ export async function getOpenWaOtpStatus(): Promise<OpenWaOtpStatusResponse | nu
     return {
       ok: data.ok,
       configured: data.configured,
+      hasApiKey: typeof data.hasApiKey === 'boolean' ? data.hasApiKey : data.configured,
+      hasValidBaseUrl:
+        typeof data.hasValidBaseUrl === 'boolean' ? data.hasValidBaseUrl : Boolean(data.baseOrigin),
       appId: typeof data.appId === 'string' ? data.appId : 'kcrossindia-store',
       baseOrigin: typeof data.baseOrigin === 'string' ? data.baseOrigin : null,
     };

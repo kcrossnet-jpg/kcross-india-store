@@ -146,6 +146,8 @@ export const CustomerAuthView: React.FC<CustomerAuthViewProps> = ({
   // Mobile Phone OTP UI state
   const [otpChannel, setOtpChannel] = useState<'sms' | 'whatsapp'>('sms');
   const [openWaConfigured, setOpenWaConfigured] = useState(false);
+  const [openWaHasApiKey, setOpenWaHasApiKey] = useState(false);
+  const [openWaHasValidBaseUrl, setOpenWaHasValidBaseUrl] = useState(false);
   const [openWaPendingPhone, setOpenWaPendingPhone] = useState<string | null>(null);
   const [openWaExpiresIn, setOpenWaExpiresIn] = useState<number | null>(null);
   const [openWaVerifiedPhone, setOpenWaVerifiedPhone] = useState<string | null>(null);
@@ -165,6 +167,8 @@ export const CustomerAuthView: React.FC<CustomerAuthViewProps> = ({
     void getOpenWaOtpStatus().then((status) => {
       if (!active || !status) return;
       setOpenWaConfigured(status.configured);
+      setOpenWaHasApiKey(Boolean(status.hasApiKey));
+      setOpenWaHasValidBaseUrl(Boolean(status.hasValidBaseUrl));
       if (status.configured) {
         setOtpChannel('whatsapp');
       }
@@ -644,12 +648,29 @@ export const CustomerAuthView: React.FC<CustomerAuthViewProps> = ({
 
                   {otpChannel === 'whatsapp' && !openWaConfigured && (
                     <div className="rounded-xl border border-[#F2C6C6] bg-[#FDF2F4] p-3 text-[11px] text-[#7F1D1D] leading-relaxed">
-                      WhatsApp OTP requires server configuration. Add{' '}
-                      <span className="font-mono-num font-semibold">OPENWA_OTP_API_KEY</span> (and
-                      optional{' '}
-                      <span className="font-mono-num font-semibold">OPENWA_OTP_BASE_URL</span> /{' '}
-                      <span className="font-mono-num font-semibold">OPENWA_OTP_APP_ID</span>) in
-                      Settings &gt; Secrets, or switch to SMS OTP.
+                      {!openWaHasValidBaseUrl ? (
+                        <>
+                          <span className="font-mono-num font-semibold">OPENWA_OTP_BASE_URL</span>{' '}
+                          must be a public <span className="font-mono-num font-semibold">https://</span>{' '}
+                          URL (local addresses like <span className="font-mono-num">localhost:3000</span>{' '}
+                          cannot be reached from this cloud app). Host OpenWA-OTP (for example on Render)
+                          and save its HTTPS URL in Settings &gt; Secrets
+                          {!openWaHasApiKey ? (
+                            <>
+                              {' '}
+                              along with{' '}
+                              <span className="font-mono-num font-semibold">OPENWA_OTP_API_KEY</span>
+                            </>
+                          ) : null}
+                          , or switch to SMS OTP.
+                        </>
+                      ) : (
+                        <>
+                          WhatsApp OTP requires{' '}
+                          <span className="font-mono-num font-semibold">OPENWA_OTP_API_KEY</span> in
+                          Settings &gt; Secrets, or switch to SMS OTP.
+                        </>
+                      )}
                     </div>
                   )}
 

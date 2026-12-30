@@ -1,0 +1,74 @@
+# Render Blueprint for kcross india store (Vite + Express TypeScript server)
+# Docs: https://render.com/docs/blueprint-spec
+# Note: Never commit real secret values here. Configure all sync: false variables
+# in the Render dashboard under Environment.
+
+services:
+  - type: web
+    name: kcross-india-store
+    runtime: node
+    plan: free
+    region: singapore
+    autoDeploy: true
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npx tsx server.ts
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: OPENWA_OTP_APP_ID
+        value: kcrossindia-store
+
+      # OpenWA-OTP WhatsApp verification (use your public HTTPS OpenWA-OTP URL)
+      - key: http://localhost:3000
+        sync: false
+      - key: wa_live_YeHTnmrXq2s89wORCkY6VhTt7ry-R25u
+        sync: false
+
+      # Public storefront URL & optional backend integrations
+      - key: APP_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: ORDER_EMAIL_FROM
+        sync: false
+      - key: ORDER_EMAIL_WEBHOOK_URL
+        sync: false
+      - key: COMMERCE_BACKEND_ORDERS_URL
+        sync: false
+      - key: STORE_SYNC_API_KEY
+        sync: false
+      - key: STORE_SYNC_DOMAIN
+        sync: false
+      - key: MERCHANT_UPI_NAME
+        sync: false
+      - key: MERCHANT_UPI_VPA
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+
+      # Client-side Firebase & WhatsApp storefront config
+      - key: VITE_FIREBASE_API_KEY
+        sync: false
+      - key: VITE_FIREBASE_APP_ID
+        sync: false
+      - key: VITE_FIREBASE_AUTH_DOMAIN
+        sync: false
+      - key: VITE_FIREBASE_FIRESTORE_DATABASE_ID
+        sync: false
+      - key: VITE_FIREBASE_MEASUREMENT_ID
+        sync: false
+      - key: VITE_FIREBASE_MESSAGING_SENDER_ID
+        sync: false
+      - key: VITE_FIREBASE_PROJECT_ID
+        sync: false
+      - key: VITE_FIREBASE_STORAGE_BUCKET
+        sync: false
+      - key: VITE_WHATSAPP_NUMBER
+        sync: false
+      - key: VITE_WHATSAPP_URL
+        sync: false
