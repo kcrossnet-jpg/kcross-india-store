@@ -279,46 +279,51 @@ test('resolveFirebaseConfig rejects malformed or service-account env values and 
   assert.equal(validHostedOnly.apiKey, validLocal.apiKey);
   assert.equal(validHostedOnly.firestoreDatabaseId, validLocal.firestoreDatabaseId);
 
-  const proteanConfig = resolveFirebaseConfig(
+  const kcrossConfig = resolveFirebaseConfig(
     {},
     {
-      apiKey: 'AIzaSyBl8wjbzSME87cpoWQIWbBVlXHIqqIUgCk',
-      authDomain: 'protean-glyph-35v9p.firebaseapp.com',
-      projectId: 'protean-glyph-35v9p',
-      storageBucket: 'protean-glyph-35v9p.firebasestorage.app',
-      messagingSenderId: '383832931978',
-      appId: '1:383832931978:web:69e5e7f3effeac339e7773',
+      apiKey: 'AIzaSyBYozlmHRX1BM3WGh8tIyc50XGj0cJ_pyU',
+      authDomain: 'kcross-6b395.firebaseapp.com',
+      projectId: 'kcross-6b395',
+      storageBucket: 'kcross-6b395.firebasestorage.app',
+      messagingSenderId: '91177090203',
+      appId: '1:91177090203:web:b892b837dcb9b9953c1a3e',
+      measurementId: 'G-6MBL1ZWHLP',
       firestoreDatabaseId: '',
     }
   );
-  assert.equal(proteanConfig.projectId, 'protean-glyph-35v9p');
-  assert.equal(proteanConfig.authDomain, 'protean-glyph-35v9p.firebaseapp.com');
-  assert.equal(proteanConfig.storageBucket, 'protean-glyph-35v9p.firebasestorage.app');
-  assert.equal(proteanConfig.messagingSenderId, '383832931978');
-  assert.equal(proteanConfig.appId, '1:383832931978:web:69e5e7f3effeac339e7773');
-  assert.equal(proteanConfig.firestoreDatabaseId, '');
+  assert.equal(kcrossConfig.projectId, 'kcross-6b395');
+  assert.equal(kcrossConfig.authDomain, 'kcross-6b395.firebaseapp.com');
+  assert.equal(kcrossConfig.storageBucket, 'kcross-6b395.firebasestorage.app');
+  assert.equal(kcrossConfig.messagingSenderId, '91177090203');
+  assert.equal(kcrossConfig.appId, '1:91177090203:web:b892b837dcb9b9953c1a3e');
+  assert.equal(kcrossConfig.measurementId, 'G-6MBL1ZWHLP');
+  assert.equal(kcrossConfig.firestoreDatabaseId, '');
 
   const aliasEnv = mapEnvToRawFirebaseConfig({
-    VITE_API_KEY: 'AIzaSyBl8wjbzSME87cpoWQIWbBVlXHIqqIUgCk',
+    VITE_API_KEY: 'AIzaSyBYozlmHRX1BM3WGh8tIyc50XGj0cJ_pyU',
     VITE_AUTHDOMAIN: 'myproject.firebaseapp.com',
-    VITE_PROJECT_ID: 'protean-glyph-35v9p',
-    VITE_STORAGE_BUCKET: 'protean-glyph-35v9p.firebasestorage.app',
-    VITE_APP_ID: '1:383832931978:web:69e5e7f3effeac339e7773',
+    VITE_PROJECT_ID: 'kcross-6b395',
+    VITE_STORAGE_BUCKET: 'kcross-6b395.firebasestorage.app',
+    VITE_APP_ID: '1:91177090203:web:b892b837dcb9b9953c1a3e',
+    VITE_MEASUREMENT_ID: 'G-6MBL1ZWHLP',
   });
   const aliasResolved = resolveFirebaseConfig(aliasEnv, {});
-  assert.equal(aliasResolved.apiKey, 'AIzaSyBl8wjbzSME87cpoWQIWbBVlXHIqqIUgCk');
-  assert.equal(aliasResolved.projectId, 'protean-glyph-35v9p');
-  assert.equal(aliasResolved.authDomain, 'protean-glyph-35v9p.firebaseapp.com');
-  assert.equal(aliasResolved.storageBucket, 'protean-glyph-35v9p.firebasestorage.app');
-  assert.equal(aliasResolved.appId, '1:383832931978:web:69e5e7f3effeac339e7773');
+  assert.equal(aliasResolved.apiKey, 'AIzaSyBYozlmHRX1BM3WGh8tIyc50XGj0cJ_pyU');
+  assert.equal(aliasResolved.projectId, 'kcross-6b395');
+  assert.equal(aliasResolved.authDomain, 'kcross-6b395.firebaseapp.com');
+  assert.equal(aliasResolved.storageBucket, 'kcross-6b395.firebasestorage.app');
+  assert.equal(aliasResolved.appId, '1:91177090203:web:b892b837dcb9b9953c1a3e');
+  assert.equal(aliasResolved.measurementId, 'G-6MBL1ZWHLP');
 
   const provisionedFallback = {
-    apiKey: 'AIzaSyBl8wjbzSME87cpoWQIWbBVlXHIqqIUgCk',
-    authDomain: 'protean-glyph-35v9p.firebaseapp.com',
-    projectId: 'protean-glyph-35v9p',
-    storageBucket: 'protean-glyph-35v9p.firebasestorage.app',
-    messagingSenderId: '383832931978',
-    appId: '1:383832931978:web:ac91d40bb02261b69e7773',
+    apiKey: 'AIzaSyBYozlmHRX1BM3WGh8tIyc50XGj0cJ_pyU',
+    authDomain: 'kcross-6b395.firebaseapp.com',
+    projectId: 'kcross-6b395',
+    storageBucket: 'kcross-6b395.firebasestorage.app',
+    messagingSenderId: '91177090203',
+    appId: '1:91177090203:web:b892b837dcb9b9953c1a3e',
+    measurementId: 'G-6MBL1ZWHLP',
     firestoreDatabaseId: 'ai-studio-testdb-00000000-0000-0000-0000-000000000000',
   };
   const provisioned = resolveFirebaseConfig({}, provisionedFallback);
@@ -328,7 +333,7 @@ test('resolveFirebaseConfig rejects malformed or service-account env values and 
   );
 
   const provisionedWithCorruptedEnv = resolveFirebaseConfig(corruptedProcessEnv, provisionedFallback);
-  assert.equal(provisionedWithCorruptedEnv.projectId, 'protean-glyph-35v9p');
+  assert.equal(provisionedWithCorruptedEnv.projectId, 'kcross-6b395');
   assert.equal(
     provisionedWithCorruptedEnv.firestoreDatabaseId,
     'ai-studio-testdb-00000000-0000-0000-0000-000000000000'
@@ -336,15 +341,15 @@ test('resolveFirebaseConfig rejects malformed or service-account env values and 
 
   const orphanedDbWithDefaultFallback = resolveFirebaseConfig(
     {
-      apiKey: 'AIzaSyBl8wjbzSME87cpoWQIWbBVlXHIqqIUgCk',
+      apiKey: 'AIzaSyBYozlmHRX1BM3WGh8tIyc50XGj0cJ_pyU',
       firestoreDatabaseId: 'kcross-india-store',
     },
     {
-      projectId: 'protean-glyph-35v9p',
+      projectId: 'kcross-6b395',
       firestoreDatabaseId: '',
     }
   );
-  assert.equal(orphanedDbWithDefaultFallback.projectId, 'protean-glyph-35v9p');
+  assert.equal(orphanedDbWithDefaultFallback.projectId, 'kcross-6b395');
   assert.equal(orphanedDbWithDefaultFallback.firestoreDatabaseId, '');
 });
 
@@ -3012,20 +3017,21 @@ test('resolveFirebaseConfig ignores placeholder/mismatched Secrets overrides and
   });
 
   const resolved = resolveFirebaseConfig(envMapped, {
-    projectId: 'protean-glyph-35v9p',
-    appId: '1:383832931978:web:ac91d40bb02261b69e7773',
-    apiKey: 'AIzaSyBl8wjbzSME87cpoWQIWbBVlXHIqqIUgCk',
-    authDomain: 'protean-glyph-35v9p.firebaseapp.com',
-    storageBucket: 'protean-glyph-35v9p.firebasestorage.app',
-    messagingSenderId: '383832931978',
+    projectId: 'kcross-6b395',
+    appId: '1:91177090203:web:b892b837dcb9b9953c1a3e',
+    apiKey: 'AIzaSyBYozlmHRX1BM3WGh8tIyc50XGj0cJ_pyU',
+    authDomain: 'kcross-6b395.firebaseapp.com',
+    storageBucket: 'kcross-6b395.firebasestorage.app',
+    messagingSenderId: '91177090203',
+    measurementId: 'G-6MBL1ZWHLP',
     firestoreDatabaseId: 'ai-studio-testdb-00000000-0000-0000-0000-000000000000',
   });
 
-  assert.equal(resolved.projectId, 'protean-glyph-35v9p');
-  assert.equal(resolved.apiKey, 'AIzaSyBl8wjbzSME87cpoWQIWbBVlXHIqqIUgCk');
-  assert.equal(resolved.authDomain, 'protean-glyph-35v9p.firebaseapp.com');
-  assert.equal(resolved.appId, '1:383832931978:web:ac91d40bb02261b69e7773');
-  assert.equal(resolved.measurementId, '');
+  assert.equal(resolved.projectId, 'kcross-6b395');
+  assert.equal(resolved.apiKey, 'AIzaSyBYozlmHRX1BM3WGh8tIyc50XGj0cJ_pyU');
+  assert.equal(resolved.authDomain, 'kcross-6b395.firebaseapp.com');
+  assert.equal(resolved.appId, '1:91177090203:web:b892b837dcb9b9953c1a3e');
+  assert.equal(resolved.measurementId, 'G-6MBL1ZWHLP');
   assert.equal(
     resolved.firestoreDatabaseId,
     'ai-studio-testdb-00000000-0000-0000-0000-000000000000'

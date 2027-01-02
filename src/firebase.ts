@@ -1,14 +1,18 @@
+import { Analytics, getAnalytics, isSupported as isAnalyticsSupported } from 'firebase/analytics';
 import { FirebaseApp, initializeApp } from 'firebase/app';
 import { Auth, getAuth, GoogleAuthProvider } from 'firebase/auth';
 import { doc, Firestore, getDocFromServer, initializeFirestore } from 'firebase/firestore';
 import { mapEnvToRawFirebaseConfig, resolveFirebaseConfig } from './utils/firebaseConfig';
 
 const localFallback = __LOCAL_FIREBASE_CONFIG__ || {};
-
-const resolved = resolveFirebaseConfig(
-  localFallback,
-  mapEnvToRawFirebaseConfig(import.meta.env as unknown as Record<string, unknown>)
+const envConfig = mapEnvToRawFirebaseConfig(import.meta.env as unknown as Record<string, unknown>);
+const hasCompleteLocal = Boolean(
+  localFallback.apiKey && localFallback.projectId && localFallback.appId
 );
+
+const resolved = hasCompleteLocal
+  ? resolveFirebaseConfig(localFallback, {})
+  : resolveFirebaseConfig(localFallback, envConfig);
 
 const firebaseConfig = {
   apiKey: resolved.apiKey,
@@ -36,6 +40,7 @@ let app: FirebaseApp | null = null;
 let dbInstance: Firestore | null = null;
 let authInstance: Auth | null = null;
 let googleProviderInstance: GoogleAuthProvider | null = null;
+let analyticsInstance: Analytics | null = null;
 
 if (isFirebaseConfigured) {
   app = initializeApp(firebaseConfig);
@@ -50,11 +55,27 @@ if (isFirebaseConfigured) {
   );
   authInstance = getAuth(app);
   googleProviderInstance = new GoogleAuthProvider();
+
+  if (typeof window !== 'undefined' && firebaseConfig.measurementId) {
+    const activeApp = app;
+    void isAnalyticsSupported()
+      .then((supported) => {
+        if (supported) {
+          analyticsInstance = getAnalytics(activeApp);
+        }
+      })
+      .catch(() => {
+        // Ignore analytics initialization errors in restricted browsers/ad blockers
+      });
+  }
 }
 
 export const db = dbInstance;
 export const auth = authInstance;
 export const googleProvider = googleProviderInstance;
+export function getFirebaseAnalytics(): Analytics | null {
+  return analyticsInstance;
+}
 
 export enum OperationType {
   CREATE = 'create',

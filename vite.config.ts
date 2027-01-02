@@ -36,22 +36,29 @@ export default defineConfig(({mode}) => {
     }
   }
 
-  const verifiedLocalFallback = resolveFirebaseConfig(
-    mapEnvToRawFirebaseConfig(dotEnvLocal),
-    appletJson
+  const dotEnvConfig = resolveFirebaseConfig(mapEnvToRawFirebaseConfig(dotEnvLocal), {});
+  const hasCompleteDotEnvConfig = Boolean(
+    dotEnvConfig.apiKey && dotEnvConfig.projectId && dotEnvConfig.appId
   );
 
-  const runtimeEnvConfig = resolveFirebaseConfig(
-    resolveFirebaseConfig(
-      mapEnvToRawFirebaseConfig(process.env),
-      mapEnvToRawFirebaseConfig(env)
-    ),
-    verifiedLocalFallback
-  );
+  const verifiedLocalFallback = hasCompleteDotEnvConfig
+    ? dotEnvConfig
+    : resolveFirebaseConfig(mapEnvToRawFirebaseConfig(dotEnvLocal), appletJson);
 
-  const localFirebaseConfig = fs.existsSync(localConfigPath)
-    ? resolveFirebaseConfig(appletJson, runtimeEnvConfig)
-    : runtimeEnvConfig;
+  const runtimeEnvConfig = hasCompleteDotEnvConfig
+    ? dotEnvConfig
+    : resolveFirebaseConfig(
+        resolveFirebaseConfig(
+          mapEnvToRawFirebaseConfig(process.env),
+          mapEnvToRawFirebaseConfig(env)
+        ),
+        verifiedLocalFallback
+      );
+
+  const localFirebaseConfig =
+    !hasCompleteDotEnvConfig && fs.existsSync(localConfigPath)
+      ? resolveFirebaseConfig(appletJson, runtimeEnvConfig)
+      : runtimeEnvConfig;
 
   return {
     define: {
